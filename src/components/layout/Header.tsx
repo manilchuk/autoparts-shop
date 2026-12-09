@@ -2,24 +2,29 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { useCart } from '@/context/CartContext'
 import styles from './Header.module.css'
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const { totalItems } = useCart()
+  const [mounted, setMounted] = useState(false)
+
+  // Запобігаємо гідратації (бо localStorage доступний лише на клієнті)
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen)
   }
 
-  // Блокування скролу при відкритому меню
   useEffect(() => {
     if (isMenuOpen) {
       document.body.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = 'unset'
     }
-
-    // Очищення при розмонтуванні компонента
     return () => {
       document.body.style.overflow = 'unset'
     }
@@ -32,7 +37,6 @@ export function Header() {
           Auto<span>Parts</span>
         </Link>
 
-        {/* Навігація для десктопу */}
         <nav className={styles.desktopNav}>
           <Link href="/catalog">Каталог</Link>
           <Link href="/brands">Бренди</Link>
@@ -42,10 +46,9 @@ export function Header() {
 
         <div className={styles.actions}>
           <Link href="/cart" className={styles.cart}>
-            Кошик (0)
+            Кошик ({mounted ? totalItems : 0})
           </Link>
 
-          {/* Бургер-кнопка (тільки для мобільних) */}
           <button
             className={`${styles.burger} ${isMenuOpen ? styles.burgerActive : ''}`}
             onClick={toggleMenu}
@@ -58,7 +61,6 @@ export function Header() {
         </div>
       </div>
 
-      {/* Мобільне меню */}
       <div className={`${styles.mobileMenu} ${isMenuOpen ? styles.mobileMenuOpen : ''}`}>
         <nav className={styles.mobileNav}>
           <Link href="/catalog" onClick={toggleMenu}>

@@ -1,5 +1,6 @@
 import { getPayloadClient } from '@/lib/payload'
 import { notFound } from 'next/navigation'
+import { AddToCartButton } from '@/components/products/AddToCartButton'
 import styles from './page.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -55,9 +56,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {product.stockQuantity > 0 ? 'Є в наявності' : 'Немає в наявності'}
           </p>
 
-          <button className={styles.addToCart} disabled={product.stockQuantity === 0}>
-            Додати в кошик
-          </button>
+          <AddToCartButton product={product} />
 
           {/* Характеристики */}
           {product.specifications && product.specifications.length > 0 && (

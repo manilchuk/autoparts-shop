@@ -1,0 +1,33 @@
+.button {
+  background-color: var(--accent-color);
+  color: white;
+  border: none;
+  padding: 16px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  width: 100%;
+  transition: background-color 0.2s;
+  margin-bottom: 32px;
+}
+
+.button:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.button:disabled {
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.added {
+  background-color: #22c55e; /* Зелений колір при додаванні */
+}
+
+@media (min-width: 768px) {
+  .button {
+    width: auto;
+    padding: 16px 32px;
+  }
+}
