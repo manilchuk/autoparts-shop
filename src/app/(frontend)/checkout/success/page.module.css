@@ -1,0 +1,72 @@
+.success {
+  padding: 80px 16px;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.icon {
+  width: 80px;
+  height: 80px;
+  background-color: #22c55e;
+  color: white;
+  font-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin: 0 auto 24px;
+}
+
+.success h1 {
+  font-size: 28px;
+  margin-bottom: 16px;
+}
+
+.success p {
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+
+.orderNumber {
+  background-color: var(--bg-secondary);
+  padding: 12px;
+  border-radius: 8px;
+  display: inline-block;
+  margin: 16px 0;
+}
+
+.orderNumber strong {
+  color: var(--accent-color);
+}
+
+.note {
+  font-size: 14px;
+  margin-top: 24px;
+  margin-bottom: 32px;
+}
+
+.btn {
+  display: inline-block;
+  background-color: var(--accent-color);
+  color: white;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background-color: var(--accent-hover);
+}
+
+@media (min-width: 768px) {
+  .success {
+    padding: 120px 24px;
+  }
+
+  .success h1 {
+    font-size: 36px;
+  }
+}

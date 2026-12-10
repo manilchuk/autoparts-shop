@@ -73,7 +73,13 @@ export default function CartPage() {
             <span>Сума:</span>
             <span>{totalPrice} ₴</span>
           </div>
-          <button className={styles.checkoutBtn}>Оформити замовлення</button>
+          <Link
+            href="/checkout"
+            className={styles.checkoutBtn}
+            style={{ display: 'block', textAlign: 'center', textDecoration: 'none' }}
+          >
+            Оформити замовлення
+          </Link>
           <button className={styles.clearBtn} onClick={clearCart}>
             Очистити кошик
           </button>
