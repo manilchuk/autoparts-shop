@@ -1,70 +1,53 @@
 import Link from 'next/link'
 import { getPayloadClient } from '@/lib/payload'
-import { ProductCard } from '@/components/products/ProductCard'
 import styles from './page.module.css'
 
 export const dynamic = 'force-dynamic'
 
-export default async function CatalogPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string }>
-}) {
-  const params = await searchParams
-  const currentPage = Number(params.page) || 1
-  const limit = 12
-
+export default async function CatalogPage() {
   const payload = await getPayloadClient()
 
-  const productsData = await payload.find({
-    collection: 'products',
+  // Отримуємо всі категорії верхнього рівня (без батьківської)
+  const categoriesData = await payload.find({
+    collection: 'categories',
     where: {
-      isPublished: {
-        equals: true,
-      },
+      parent: { exists: false },
     },
-    limit,
-    page: currentPage,
-    sort: '-createdAt',
+    limit: 100,
+    sort: 'title',
   })
 
-  const { docs: products, totalPages } = productsData
+  const categories = categoriesData.docs
 
   return (
     <div className={`container ${styles.catalog}`}>
       <h1 className={styles.title}>Каталог товарів</h1>
 
-      {products.length === 0 ? (
-        <p className={styles.empty}>Товари поки що відсутні.</p>
+      {categories.length === 0 ? (
+        <p className={styles.empty}>Категорії поки що відсутні.</p>
       ) : (
-        <>
-          <div className={styles.grid}>
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-
-          {/* Пагінація */}
-          {totalPages > 1 && (
-            <div className={styles.pagination}>
-              {currentPage > 1 && (
-                <Link href={`/catalog?page=${currentPage - 1}`} className={styles.pageLink}>
-                  &larr; Попередня
-                </Link>
-              )}
-
-              <span className={styles.pageInfo}>
-                Сторінка {currentPage} з {totalPages}
-              </span>
-
-              {currentPage < totalPages && (
-                <Link href={`/catalog?page=${currentPage + 1}`} className={styles.pageLink}>
-                  Наступна &rarr;
-                </Link>
-              )}
-            </div>
-          )}
-        </>
+        <div className={styles.grid}>
+          {categories.map((category) => (
+            <Link
+              key={category.id}
+              href={`/catalog/${category.slug}`}
+              className={styles.categoryCard}
+            >
+              <div className={styles.categoryImageWrapper}>
+                {category.image && typeof category.image === 'object' && category.image.url ? (
+                  <img
+                    src={category.image.url}
+                    alt={category.title}
+                    className={styles.categoryImage}
+                  />
+                ) : (
+                  <div className={styles.categoryPlaceholder}>📁</div>
+                )}
+              </div>
+              <h3 className={styles.categoryTitle}>{category.title}</h3>
+            </Link>
+          ))}
+        </div>
       )}
     </div>
   )

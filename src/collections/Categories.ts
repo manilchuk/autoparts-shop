@@ -9,6 +9,19 @@ export const Categories: CollectionConfig = {
   access: {
     read: () => true,
   },
+  hooks: {
+    beforeChange: [
+      ({ data }) => {
+        if (!data.slug && data.title) {
+          data.slug = data.title
+            .toLowerCase()
+            .replace(/[^a-z0-9а-яіїєґ]+/gi, '-')
+            .replace(/^-|-$/g, '')
+        }
+        return data
+      },
+    ],
+  },
   fields: [
     {
       name: 'title',
