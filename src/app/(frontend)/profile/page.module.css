@@ -1,0 +1,114 @@
+.profile {
+  padding: 40px 16px;
+}
+
+.header {
+  margin-bottom: 32px;
+}
+
+.header h1 {
+  font-size: 24px;
+  margin-bottom: 16px;
+}
+
+.userInfo {
+  background-color: var(--bg-secondary);
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  font-size: 14px;
+}
+
+.userInfo p {
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+.empty {
+  color: var(--text-secondary);
+  padding: 24px 0;
+}
+
+.orders {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.orderCard {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.orderHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--bg-tertiary);
+}
+
+.orderNum {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.orderStatus {
+  background-color: rgba(59, 130, 246, 0.2);
+  color: var(--accent-color);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.orderDetails {
+  font-size: 14px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.orderDetails strong {
+  color: var(--text-primary);
+}
+
+.orderCard {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+  display: block; /* Важливо для Link */
+  transition: border-color 0.2s;
+}
+
+.orderCard:hover {
+  border-color: var(--accent-color);
+}
+
+@media (min-width: 768px) {
+  .profile {
+    padding: 60px 24px;
+  }
+
+  .header h1 {
+    font-size: 32px;
+  }
+
+  .subtitle {
+    font-size: 24px;
+  }
+
+  .orderDetails {
+    flex-direction: row;
+    gap: 24px;
+  }
+}

@@ -127,6 +127,35 @@
   color: var(--text-primary);
 }
 
+.loginLink {
+  font-size: 14px;
+  color: var(--text-secondary);
+  transition: color 0.2s;
+  display: none; /* Ховаємо на мобільному, бо є в меню */
+}
+
+.loginLink:hover {
+  color: var(--text-primary);
+}
+
+.profileLink {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-color);
+  display: none;
+}
+
+.mobileDivider {
+  width: 100%;
+  height: 1px;
+  background-color: var(--border-color);
+  margin: 16px 0;
+}
+
+.userActions {
+  display: none; /* Ховаємо на мобільному, бо є в меню */
+}
+
 /* Планшети та десктопи */
 @media (min-width: 768px) {
   .logo {
@@ -164,5 +193,24 @@
   /* Ховаємо мобільне меню на десктопі (про всяк випадок) */
   .mobileMenu {
     display: none;
+  }
+
+  .loginLink,
+  .profileLink {
+    display: block; /* Показуємо на десктопі */
+  }
+
+  .userActions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* Переконуємося, що профільне посилання видиме на десктопі */
+  .profileLink {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-color);
   }
 }

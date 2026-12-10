@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server'
+import { headers } from 'next/headers'
 import { getPayloadClient } from '@/lib/payload'
 
 export async function POST(req: Request) {
   try {
     const body = await req.json()
-    // Додаємо paymentMethod та comment
     const {
       customerName,
       customerEmail,
@@ -21,6 +21,11 @@ export async function POST(req: Request) {
     }
 
     const payload = await getPayloadClient()
+    const headersList = await headers()
+
+    // Отримуємо користувача (якщо він авторизований)
+    const { user } = await payload.auth({ headers: headersList })
+
     const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`
 
     const formattedItems = items.map((item: any) => ({
@@ -31,7 +36,6 @@ export async function POST(req: Request) {
       quantity: item.quantity,
     }))
 
-    // Визначаємо статус залежно від способу оплати
     const status = paymentMethod === 'cod' ? 'new' : 'pending_payment'
 
     const order = await payload.create({
@@ -46,7 +50,8 @@ export async function POST(req: Request) {
         total,
         paymentMethod: paymentMethod === 'cod' ? 'Післяплата' : 'Онлайн-оплата',
         comment,
-        status: status,
+        status,
+        customer: user ? user.id : undefined, // Прив'язуємо до користувача
       },
     })
 

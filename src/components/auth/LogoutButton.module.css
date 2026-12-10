@@ -1,0 +1,26 @@
+.logoutBtn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s;
+  text-decoration: none;
+}
+
+.logoutBtn:hover {
+  color: #ef4444; /* Червоний колір при наведенні */
+}
+
+/* У мобільному меню кнопка має виглядати як посилання */
+@media (max-width: 767px) {
+  .logoutBtn {
+    font-size: 24px;
+    font-weight: 600;
+  }
+  .logoutBtn:hover {
+    color: var(--text-primary);
+  }
+}
