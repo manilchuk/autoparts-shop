@@ -7,10 +7,22 @@ export const Orders: CollectionConfig = {
     defaultColumns: ['orderNumber', 'customerEmail', 'total', 'status', 'createdAt'],
   },
   access: {
+    // Дозволяємо адмінам та менеджерам бачити ВСІ замовлення,
+    // а покупцям - лише свої.
     read: ({ req: { user } }) => {
       if (user?.role === 'admin' || user?.role === 'manager') return true
       if (user) return { customer: { equals: user.id } }
       return false
+    },
+    // Створювати замовлення може будь-хто (навіть гість)
+    create: () => true,
+    // Оновлювати можуть лише адміни та менеджери
+    update: ({ req: { user } }) => {
+      return user?.role === 'admin' || user?.role === 'manager'
+    },
+    // Видаляти можуть лише адміни
+    delete: ({ req: { user } }) => {
+      return user?.role === 'admin'
     },
   },
   fields: [

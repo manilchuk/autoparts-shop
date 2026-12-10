@@ -1,0 +1,127 @@
+import { NextResponse } from 'next/server'
+import { headers } from 'next/headers'
+import { getPayloadClient } from '@/lib/payload'
+import * as xlsx from 'xlsx'
+
+export async function POST(req: Request) {
+  try {
+    const payload = await getPayloadClient()
+    const headersList = await headers()
+    const { user } = await payload.auth({ headers: headersList })
+
+    // Перевірка прав доступу
+    if (user?.role !== 'admin' && user?.role !== 'manager') {
+      return NextResponse.json({ error: 'Доступ заборонено' }, { status: 403 })
+    }
+
+    const formData = await req.formData()
+    const file = formData.get('file') as File
+
+    if (!file) {
+      return NextResponse.json({ error: 'Файл не знайдено' }, { status: 400 })
+    }
+
+    // Читаємо файл
+    const buffer = await file.arrayBuffer()
+    const workbook = xlsx.read(buffer, { type: 'buffer' })
+    const sheetName = workbook.SheetNames[0]
+    const worksheet = workbook.Sheets[sheetName]
+    const data = xlsx.utils.sheet_to_json(worksheet) as any[]
+
+    let createdCount = 0
+    let updatedCount = 0
+    const errors: string[] = []
+
+    for (const row of data) {
+      try {
+        const sku = String(row['Артикул'] || row['sku'] || '').trim()
+        const name = String(row['Назва'] || row['name'] || '').trim()
+        const price = Number(row['Ціна'] || row['price'] || 0)
+        const categoryName = String(row['Категорія'] || row['category'] || '').trim()
+
+        if (!sku || !name) {
+          errors.push(`Рядок з SKU "${sku || 'невідомий'}" пропущено: відсутня назва або артикул.`)
+          continue
+        }
+
+        // 1. Шукаємо або створюємо категорію
+        let categoryId: any // Використовуємо any, щоб уникнути конфлікту типів
+        if (categoryName) {
+          const existingCategory = await payload.find({
+            collection: 'categories',
+            where: { title: { equals: categoryName } },
+            limit: 1,
+          })
+
+          if (existingCategory.docs.length > 0) {
+            categoryId = existingCategory.docs[0].id
+          } else {
+            // Створюємо нову категорію
+            const newCategory = await payload.create({
+              collection: 'categories',
+              data: {
+                title: categoryName,
+                slug: categoryName.toLowerCase().replace(/[^a-z0-9а-яіїєґ]+/gi, '-'),
+              },
+              draft: false,
+            })
+            categoryId = newCategory.id
+          }
+        }
+
+        // 2. Шукаємо існуючий товар за SKU
+        const existing = await payload.find({
+          collection: 'products',
+          where: { sku: { equals: sku } },
+          limit: 1,
+        })
+
+        const productData: any = {
+          name,
+          sku,
+          price,
+          stockQuantity: Number(row['Залишок'] || row['stock'] || 0),
+          isPublished: true,
+        }
+
+        // Якщо категорію знайдено/створено — додаємо її (як число)
+        if (categoryId) {
+          productData.category = categoryId
+        }
+
+        if (existing.docs.length > 0) {
+          // Оновлюємо існуючий
+          await payload.update({
+            collection: 'products',
+            id: existing.docs[0].id,
+            data: productData,
+          })
+          updatedCount++
+        } else {
+          // Створюємо новий
+          await payload.create({
+            collection: 'products',
+            data: {
+              ...productData,
+              slug: sku.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            },
+            draft: false,
+          })
+          createdCount++
+        }
+      } catch (err: any) {
+        errors.push(`Помилка для SKU "${row['Артикул'] || '?'}": ${err.message}`)
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      created: createdCount,
+      updated: updatedCount,
+      errors: errors.length > 0 ? errors : null,
+    })
+  } catch (error) {
+    console.error('Import error:', error)
+    return NextResponse.json({ error: 'Помилка обробки файлу' }, { status: 500 })
+  }
+}
