@@ -1,34 +1,80 @@
 .header {
-  height: var(--header-height);
-  background-color: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-color);
   position: sticky;
   top: 0;
   z-index: 100;
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
 }
+
+/* Верхня панель */
+
+.topBar {
+  height: 40px;
+  background-color: #f3f4f6;
+  color: #333;
+  font-size: 13px;
+  border-bottom: 1px solid #ddd;
+  box-sizing: border-box;
+}
+
+.topBarContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+}
+
+.phone {
+  font-weight: 700;
+}
+
+.grafikBtn {
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: opacity 0.2s;
+}
+
+.grafikBtn:hover {
+  opacity: 0.7;
+}
+
+/* Основна частина хедера */
 
 .headerContent {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 100%;
+  min-height: 70px;
+  box-sizing: border-box;
 }
 
 .logo {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  z-index: 102; /* Щоб логотип був над мобільним меню */
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 102;
 }
 
-.logo span {
-  color: var(--accent-color);
+.logoImage {
+  display: block;
+  width: 200px;
+  height: 80px;
+  object-fit: contain;
 }
 
-/* Приховуємо десктопну навігацію на мобільних */
+/* Десктопна навігація */
+
 .desktopNav {
   display: none;
 }
+
+/* Кнопки та дії */
 
 .actions {
   display: flex;
@@ -38,12 +84,12 @@
 }
 
 .cart {
+  padding: 8px 16px;
   background-color: var(--accent-color);
   color: white;
-  padding: 8px 16px;
   border-radius: 6px;
-  font-weight: 600;
   font-size: 13px;
+  font-weight: 600;
   transition: background-color 0.2s;
 }
 
@@ -51,17 +97,41 @@
   background-color: var(--accent-hover);
 }
 
-/* Стилі для бургера */
+.loginLink {
+  display: none;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 0.2s;
+}
+
+.loginLink:hover {
+  color: var(--text-primary);
+}
+
+.profileLink {
+  display: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-color);
+}
+
+.userActions {
+  display: none;
+}
+
+/* Бургер */
+
 .burger {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   width: 24px;
   height: 18px;
+  padding: 0;
   background: transparent;
   border: none;
   cursor: pointer;
-  padding: 0;
   z-index: 102;
 }
 
@@ -74,7 +144,6 @@
   transform-origin: left center;
 }
 
-/* Анімація бургера в хрестик */
 .burgerActive span:nth-child(1) {
   transform: rotate(45deg);
 }
@@ -88,20 +157,24 @@
 }
 
 /* Мобільне меню */
+
 .mobileMenu {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100vh;
-  background-color: var(--bg-primary);
-  z-index: 101;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: var(--bg-primary);
+  z-index: 101;
   opacity: 0;
   visibility: hidden;
-  transition: all 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
 }
 
 .mobileMenuOpen {
@@ -127,49 +200,36 @@
   color: var(--text-primary);
 }
 
-.loginLink {
-  font-size: 14px;
-  color: var(--text-secondary);
-  transition: color 0.2s;
-  display: none; /* Ховаємо на мобільному, бо є в меню */
-}
-
-.loginLink:hover {
-  color: var(--text-primary);
-}
-
-.profileLink {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--accent-color);
-  display: none;
-}
-
 .mobileDivider {
   width: 100%;
   height: 1px;
-  background-color: var(--border-color);
   margin: 16px 0;
+  background-color: var(--border-color);
 }
 
-.userActions {
-  display: none; /* Ховаємо на мобільному, бо є в меню */
+/* Мобільна адаптація */
+
+@media (max-width: 767px) {
+  .grafikBtn {
+    display: none;
+  }
 }
 
 /* Планшети та десктопи */
+
 @media (min-width: 768px) {
-  .logo {
-    font-size: 24px;
+  .logoImage {
+    width: 200px;
+    height: 80px;
   }
 
-  /* Ховаємо бургер на десктопі */
   .burger {
     display: none;
   }
 
-  /* Показуємо десктопну навігацію */
   .desktopNav {
     display: flex;
+    align-items: center;
     gap: 24px;
   }
 
@@ -190,27 +250,18 @@
     border-radius: 8px;
   }
 
-  /* Ховаємо мобільне меню на десктопі (про всяк випадок) */
   .mobileMenu {
     display: none;
   }
 
   .loginLink,
   .profileLink {
-    display: block; /* Показуємо на десктопі */
+    display: block;
   }
 
   .userActions {
     display: flex;
     align-items: center;
     gap: 16px;
-  }
-
-  /* Переконуємося, що профільне посилання видиме на десктопі */
-  .profileLink {
-    display: block;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--accent-color);
   }
 }

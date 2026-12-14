@@ -1,116 +1,343 @@
-.hero {
-  padding: 60px 0;
-  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
-  text-align: center;
-}
+/* ===== Базові стилі (мобільні) ===== */
 
-.heroContent {
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.heroTitle {
-  font-size: 32px;
-  font-weight: 800;
-  line-height: 1.1;
-  margin-bottom: 16px;
-  letter-spacing: -1px;
-}
-
-.heroSubtitle {
-  font-size: 16px;
-  color: var(--text-secondary);
-  margin-bottom: 32px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.heroButton {
-  display: inline-block;
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 28px;
+  border-radius: 999px;
   background-color: var(--accent-color);
-  color: white;
-  padding: 14px 28px;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 600;
+  color: var(--accent-text);
+  font-weight: 700;
+  text-align: center;
   transition: background-color 0.2s;
-  width: 100%; /* Кнопка на всю ширину на мобільному */
 }
 
-.heroButton:hover {
+.button:hover {
   background-color: var(--accent-hover);
 }
 
-.features {
-  padding: 48px 0;
+.button:focus-visible,
+.category:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 3px;
 }
 
-.featuresGrid {
+.arrow {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.title {
+  padding-left: 14px;
+  border-left: 7px solid var(--accent-color);
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+/* --- Hero --- */
+/* На мобільному фото зверху, текст під ним */
+.hero {
+  padding: 220px 0 24px;
+  background:
+    linear-gradient(to bottom, transparent 120px, var(--bg-primary) 300px),
+    url('/images/hero.webp') top right / auto 300px no-repeat,
+    var(--bg-primary);
+}
+
+.heroTitle {
+  font-size: clamp(28px, 8.5vw, 36px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.heroSubtitle {
+  margin: 16px 0 24px;
+  font-size: 16px;
+}
+
+.heroFeatures {
   display: grid;
-  grid-template-columns: 1fr; /* Одна колонка на мобільному */
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 12px;
+  margin-top: 36px;
+  list-style: none;
+}
+
+.heroFeature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.heroFeatureIcon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--accent-color);
+}
+
+/* --- Асортимент --- */
+.assortment {
+  padding: 36px 0;
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+}
+
+.assortmentGrid {
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 16px;
 }
 
-.featureCard {
-  background-color: var(--bg-secondary);
-  padding: 24px;
-  border-radius: 12px;
-  border: 1px solid var(--border-color);
+.assortmentText {
+  max-width: 280px;
+  margin: 16px 0 24px;
+  font-size: 17px;
+}
+
+.category {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  aspect-ratio: 3 / 2;
+  padding: 16px;
+  border-radius: 8px;
+  background-position: center;
+  background-size: cover;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  transition: filter 0.2s;
+}
+
+.category:hover {
+  filter: brightness(1.12);
+}
+
+.truck {
+  background-color: #4b5563;
+  background-image: linear-gradient(transparent 55%, rgb(0 0 0 / 75%)), url('/images/truck.webp');
+}
+
+.tractor {
+  background-color: #3f5a3a;
+  background-image: linear-gradient(transparent 55%, rgb(0 0 0 / 75%)), url('/images/tractor.webp');
+}
+
+.categoryIcon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+}
+
+/* --- Чому обирають --- */
+.why {
+  padding: 36px 0;
+  background: linear-gradient(115deg, var(--bg-primary), var(--bg-tertiary));
+}
+
+.whyGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+
+.reasons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px 12px;
+  margin-top: 32px;
+  list-style: none;
+}
+
+.reason {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
   text-align: center;
 }
 
-.featureCard h3 {
-  font-size: 18px;
-  margin-bottom: 8px;
+.reasonIcon {
+  width: 44px;
+  height: 44px;
+  color: var(--accent-color);
 }
 
-.featureCard p {
-  color: var(--text-secondary);
-  font-size: 14px;
+.partsImage {
+  min-height: 220px;
+  background: url('/images/parts.webp') center / contain no-repeat;
 }
 
-/* Планшети та десктопи */
+/* --- CTA --- */
+.cta {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.ctaImage {
+  min-height: 220px;
+  background:
+    linear-gradient(transparent 60%, var(--bg-primary)),
+    url('/images/combine.webp') center / cover no-repeat,
+    #5a3d1e;
+}
+
+.ctaContent {
+  padding: 24px 16px 40px;
+}
+
+.ctaTitle {
+  margin-bottom: 24px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.ctaTitle span {
+  color: var(--accent-color);
+}
+
+/* ===== 576px+ ===== */
+@media (min-width: 576px) {
+  .button {
+    width: auto;
+  }
+
+  .assortmentGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .assortmentIntro {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ===== Планшет ===== */
 @media (min-width: 768px) {
   .hero {
-    padding: 100px 0;
+    padding: 64px 0 32px;
+    background:
+      linear-gradient(to right, var(--bg-primary) 15%, transparent 75%),
+      linear-gradient(transparent 65%, var(--bg-primary)),
+      url('/images/hero.webp') center right / cover no-repeat,
+      var(--bg-primary);
   }
 
   .heroTitle {
-    font-size: 48px;
-    margin-bottom: 24px;
+    font-size: 44px;
   }
 
   .heroSubtitle {
-    font-size: 18px;
-    margin-bottom: 40px;
+    font-size: 19px;
   }
 
-  .heroButton {
-    width: auto; /* Кнопка за розміром тексту на десктопі */
-    padding: 16px 32px;
-    font-size: 16px;
+  .heroFeatures {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 72px;
   }
 
-  .features {
-    padding: 80px 0;
+  .heroFeature {
+    justify-content: center;
+    padding: 0 8px;
   }
 
-  .featuresGrid {
-    grid-template-columns: repeat(3, 1fr); /* Три колонки на десктопі */
-    gap: 24px;
+  .heroFeature + .heroFeature,
+  .reason + .reason {
+    border-left: 1px solid var(--border-color);
   }
 
-  .featureCard {
-    padding: 40px;
-    border-radius: 16px;
+  .title {
+    font-size: 28px;
   }
 
-  .featureCard h3 {
-    font-size: 20px;
-    margin-bottom: 12px;
+  .reasons {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
   }
 
-  .featureCard p {
-    font-size: 15px;
+  .partsImage {
+    min-height: 320px;
+  }
+
+  .cta {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    background-color: var(--bg-primary);
+  }
+
+  .ctaImage {
+    align-self: stretch;
+    min-height: 280px;
+    background:
+      linear-gradient(to right, transparent 60%, var(--bg-primary)),
+      url('/images/combine.webp') center / cover no-repeat,
+      #5a3d1e;
+  }
+
+  .ctaContent {
+    padding: 40px 24px;
+  }
+
+  .ctaTitle {
+    font-size: 30px;
+  }
+}
+
+/* ===== Десктоп ===== */
+@media (min-width: 1024px) {
+  .hero {
+    padding-top: 80px;
+  }
+
+  .heroTitle {
+    font-size: 54px;
+  }
+
+  .assortment,
+  .why {
+    padding: 48px 0;
+  }
+
+  .assortmentGrid {
+    grid-template-columns: 1fr 1.1fr 1.1fr;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .assortmentIntro {
+    grid-column: auto;
+  }
+
+  .whyGrid {
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+  }
+}
+
+/* ===== Великі екрани ===== */
+@media (min-width: 1440px) {
+  .hero {
+    padding-top: 112px;
+  }
+
+  .heroTitle {
+    font-size: 64px;
+  }
+
+  .ctaContent {
+    padding-left: 64px;
   }
 }

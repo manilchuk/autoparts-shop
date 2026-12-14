@@ -9,7 +9,6 @@ export async function POST(req: Request) {
     const headersList = await headers()
     const { user } = await payload.auth({ headers: headersList })
 
-    // Перевірка прав доступу
     if (user?.role !== 'admin' && user?.role !== 'manager') {
       return NextResponse.json({ error: 'Доступ заборонено' }, { status: 403 })
     }
@@ -21,7 +20,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Файл не знайдено' }, { status: 400 })
     }
 
-    // Читаємо файл
     const buffer = await file.arrayBuffer()
     const workbook = xlsx.read(buffer, { type: 'buffer' })
     const sheetName = workbook.SheetNames[0]
@@ -39,37 +37,89 @@ export async function POST(req: Request) {
         const price = Number(row['Ціна'] || row['price'] || 0)
         const categoryName = String(row['Категорія'] || row['category'] || '').trim()
 
+        // Перевірка обов'язкових полів
         if (!sku || !name) {
           errors.push(`Рядок з SKU "${sku || 'невідомий'}" пропущено: відсутня назва або артикул.`)
           continue
         }
 
-        // 1. Шукаємо або створюємо категорію
-        let categoryId: any // Використовуємо any, щоб уникнути конфлікту типів
-        if (categoryName) {
-          const existingCategory = await payload.find({
-            collection: 'categories',
-            where: { title: { equals: categoryName } },
-            limit: 1,
-          })
-
-          if (existingCategory.docs.length > 0) {
-            categoryId = existingCategory.docs[0].id
-          } else {
-            // Створюємо нову категорію
-            const newCategory = await payload.create({
-              collection: 'categories',
-              data: {
-                title: categoryName,
-                slug: categoryName.toLowerCase().replace(/[^a-z0-9а-яіїєґ]+/gi, '-'),
-              },
-              draft: false,
-            })
-            categoryId = newCategory.id
-          }
+        if (!categoryName) {
+          errors.push(`Рядок з SKU "${sku}" пропущено: не вказана категорія.`)
+          continue
         }
 
-        // 2. Шукаємо існуючий товар за SKU
+        // Функція транслітерації українських літер
+        const transliterate = (text: string) => {
+          const map: Record<string, string> = {
+            а: 'a',
+            б: 'b',
+            в: 'v',
+            г: 'h',
+            ґ: 'g',
+            д: 'd',
+            е: 'e',
+            є: 'ye',
+            ж: 'zh',
+            з: 'z',
+            и: 'y',
+            і: 'i',
+            ї: 'yi',
+            й: 'y',
+            к: 'k',
+            л: 'l',
+            м: 'm',
+            н: 'n',
+            о: 'o',
+            п: 'p',
+            р: 'r',
+            с: 's',
+            т: 't',
+            у: 'u',
+            ф: 'f',
+            х: 'kh',
+            ц: 'ts',
+            ч: 'ch',
+            ш: 'sh',
+            щ: 'shch',
+            ь: '',
+            ю: 'yu',
+            я: 'ya',
+          }
+          return text
+            .split('')
+            .map((char) => map[char] || char)
+            .join('')
+        }
+
+        // Генеруємо slug: SKU + перші 3-4 слова назви (з транслітерацією)
+        const nameWords = transliterate(name.toLowerCase())
+          .replace(/[^a-z0-9\s]/gi, '') // Видаляємо спецсимволи, залишаємо латиницю, цифри, пробіли
+          .trim()
+          .split(/\s+/) // Розбиваємо на слова
+          .slice(0, 4) // Беремо перші 4 слова
+          .join('-') // З'єднуємо дефісами
+
+        const slug = `${sku.toLowerCase()}-${nameWords}`
+          .replace(/-+/g, '-') // Замінюємо кілька дефісів на один
+          .replace(/^-|-$/g, '') // Видаляємо дефіси на початку та в кінці
+
+        // Шукаємо категорію за точним збігом
+        const existingCategory = await payload.find({
+          collection: 'categories',
+          where: { title: { equals: categoryName } },
+          limit: 1,
+        })
+
+        if (existingCategory.docs.length === 0) {
+          errors.push(
+            `Рядок з SKU "${sku}" пропущено: категорія "${categoryName}" не знайдена в базі.`,
+          )
+          continue
+        }
+
+        const categoryId = existingCategory.docs[0].id
+
+        // Шукаємо існуючий товар за SKU
         const existing = await payload.find({
           collection: 'products',
           where: { sku: { equals: sku } },
@@ -81,16 +131,12 @@ export async function POST(req: Request) {
           sku,
           price,
           stockQuantity: Number(row['Залишок'] || row['stock'] || 0),
+          category: categoryId,
           isPublished: true,
         }
 
-        // Якщо категорію знайдено/створено — додаємо її (як число)
-        if (categoryId) {
-          productData.category = categoryId
-        }
-
         if (existing.docs.length > 0) {
-          // Оновлюємо існуючий
+          // Оновлюємо існуючий (slug не змінюємо, щоб не ламати посилання)
           await payload.update({
             collection: 'products',
             id: existing.docs[0].id,
@@ -103,7 +149,7 @@ export async function POST(req: Request) {
             collection: 'products',
             data: {
               ...productData,
-              slug: sku.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+              slug,
             },
             draft: false,
           })

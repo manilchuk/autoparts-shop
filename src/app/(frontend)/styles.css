@@ -1,25 +1,28 @@
 :root {
-  --bg-primary: #0f1115;
-  --bg-secondary: #1a1d24;
-  --bg-tertiary: #252932;
+  --bg-primary: #1b1e24;
+  --bg-secondary: #23272f;
+  --bg-tertiary: #313640;
+  --bg-light: #e2e5eb;
 
   --text-primary: #ffffff;
-  --text-secondary: #a1a1aa;
+  --text-secondary: #c4c7ce;
+  --text-dark: #111318;
 
-  --accent-color: #3b82f6;
-  --accent-hover: #2563eb;
+  --accent-color: #f58a1f;
+  --accent-hover: #ff9f40;
+  --accent-text: #15120e;
 
-  --border-color: #2e323d;
+  --border-color: #4a4f5a;
 
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 
   --container-width: 1280px;
-  --header-height: 64px; /* Менша висота для мобільних */
+  --header-height: 64px;
 }
 
 @media (min-width: 768px) {
   :root {
-    --header-height: 80px; /* Більша висота для планшетів/десктопу */
+    --header-height: 120px;
   }
 }
 
@@ -51,7 +54,7 @@ button {
   width: 100%;
   max-width: var(--container-width);
   margin: 0 auto;
-  padding: 0 16px; /* Менші відступи для мобільних */
+  padding: 0 16px;
 }
 
 @media (min-width: 768px) {

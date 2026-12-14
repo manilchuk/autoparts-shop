@@ -66,7 +66,13 @@ export function ImportForm() {
           type="file"
           accept=".xlsx, .xls"
           onChange={(e) => setFile(e.target.files?.[0] || null)}
-          style={{ padding: '10px', border: '1px solid #ccc', borderRadius: '4px' }}
+          style={{
+            padding: '10px',
+            border: '1px solid #555',
+            borderRadius: '4px',
+            background: '#222',
+            color: '#fff',
+          }}
         />
         <button
           type="submit"
@@ -78,14 +84,15 @@ export function ImportForm() {
             border: 'none',
             borderRadius: '4px',
             cursor: 'pointer',
+            opacity: isLoading ? 0.7 : 1,
           }}
         >
           {isLoading ? 'Обробка...' : 'Завантажити та Імпортувати'}
         </button>
       </form>
 
-      <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid #eee' }}>
-        <p style={{ marginBottom: '10px', fontWeight: 'bold' }}>Експорт каталогу</p>
+      <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid #444' }}>
+        <p style={{ marginBottom: '10px', fontWeight: 'bold', color: '#fff' }}>Експорт каталогу</p>
         <button
           onClick={handleExport}
           disabled={isExporting}
@@ -105,26 +112,33 @@ export function ImportForm() {
 
       {result && (
         <div
-          style={{ marginTop: '20px', padding: '20px', background: '#f3f4f6', borderRadius: '8px' }}
+          style={{
+            marginTop: '20px',
+            padding: '20px',
+            background: '#222',
+            borderRadius: '8px',
+            border: '1px solid #444',
+            color: '#fff',
+          }}
         >
           {result.error ? (
-            <p style={{ color: 'red' }}>{result.error}</p>
+            <p style={{ color: '#ef4444', margin: 0 }}>{result.error}</p>
           ) : (
             <>
-              <p>
-                <strong>Створено:</strong> {result.created}
+              <p style={{ margin: '0 0 8px 0', color: '#22c55e', fontWeight: 'bold' }}>
+                Створено: {result.created}
               </p>
-              <p>
-                <strong>Оновлено:</strong> {result.updated}
+              <p style={{ margin: '0 0 8px 0', color: '#3b82f6', fontWeight: 'bold' }}>
+                Оновлено: {result.updated}
               </p>
-              {result.errors && (
-                <div style={{ marginTop: '10px', color: 'darkred' }}>
-                  <p>
-                    <strong>Помилки:</strong>
-                  </p>
-                  <ul>
+              {result.errors && result.errors.length > 0 && (
+                <div style={{ marginTop: '12px', color: '#ef4444' }}>
+                  <p style={{ margin: '0 0 8px 0', fontWeight: 'bold' }}>Помилки:</p>
+                  <ul style={{ margin: 0, paddingLeft: '20px' }}>
                     {result.errors.map((err: string, i: number) => (
-                      <li key={i}>{err}</li>
+                      <li key={i} style={{ marginBottom: '4px' }}>
+                        {err}
+                      </li>
                     ))}
                   </ul>
                 </div>
