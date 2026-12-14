@@ -5,6 +5,20 @@ import { useRouter } from 'next/navigation'
 import { useCart } from '@/context/CartContext'
 import styles from './page.module.css'
 
+const DELIVERY_METHODS = [
+  { value: 'nova_poshta', label: 'Нова Пошта', freeFrom: 100000 },
+  { value: 'sat', label: 'SAT', freeFrom: 50000 },
+  { value: 'courier', label: "Доставка кур'єром", freeFrom: 100000 },
+  { value: 'pickup', label: 'Самовивіз (м. Вишневе)', freeFrom: 0 },
+]
+
+const PAYMENT_METHODS = [
+  { value: 'cod', label: 'Післяплата "Нова Пошта" (передоплата на суму доставки)' },
+  { value: 'invoice', label: 'Оплата на рахунок (безготівкова)' },
+  { value: 'requisites', label: 'Оплата за реквізитами' },
+  { value: 'cash', label: 'Готівкою' },
+]
+
 export default function CheckoutPage() {
   const { items, totalPrice, clearCart } = useCart()
   const router = useRouter()
@@ -13,8 +27,10 @@ export default function CheckoutPage() {
     customerName: '',
     customerEmail: '',
     customerPhone: '',
-    shippingAddress: '',
-    paymentMethod: 'online', // 'online' або 'cod'
+    deliveryMethod: 'nova_poshta',
+    settlement: '',
+    department: '',
+    paymentMethod: 'cod',
     comment: '',
   })
 
@@ -45,13 +61,29 @@ export default function CheckoutPage() {
     setError('')
 
     try {
+      const shippingAddress =
+        formData.deliveryMethod === 'pickup'
+          ? 'Самовивіз (м. Вишневе)'
+          : `${formData.settlement}, ${formData.department}`
+
+      const deliveryLabel =
+        DELIVERY_METHODS.find((m) => m.value === formData.deliveryMethod)?.label || ''
+
+      const paymentLabel =
+        PAYMENT_METHODS.find((m) => m.value === formData.paymentMethod)?.label || ''
+
       const response = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...formData,
+          customerName: formData.customerName,
+          customerEmail: formData.customerEmail,
+          customerPhone: formData.customerPhone,
+          shippingAddress: `${deliveryLabel}: ${shippingAddress}`,
           items,
           total: totalPrice,
+          paymentMethod: paymentLabel,
+          comment: formData.comment,
         }),
       })
 
@@ -70,9 +102,9 @@ export default function CheckoutPage() {
     }
   }
 
-  // Розрахунок комісії для післяплати (наприклад, 20 грн + 2%)
-  const codCommission = formData.paymentMethod === 'cod' ? 20 + totalPrice * 0.02 : 0
-  const finalTotal = totalPrice + codCommission
+  const selectedDelivery = DELIVERY_METHODS.find((m) => m.value === formData.deliveryMethod)
+  const isFreeDelivery =
+    selectedDelivery && selectedDelivery.freeFrom > 0 && totalPrice >= selectedDelivery.freeFrom
 
   return (
     <div className={`container ${styles.checkout}`}>
@@ -115,50 +147,92 @@ export default function CheckoutPage() {
             />
           </div>
 
-          <div className={styles.field}>
-            <label>Адреса доставки (або відділення Нової Пошти)</label>
-            <textarea
-              name="shippingAddress"
-              rows={3}
-              value={formData.shippingAddress}
-              onChange={handleChange}
-            />
+          <h2 style={{ marginTop: '24px' }}>Спосіб доставки</h2>
+
+          <div className={styles.deliveryOptions}>
+            {DELIVERY_METHODS.map((m) => (
+              <label
+                key={m.value}
+                className={`${styles.paymentOption} ${formData.deliveryMethod === m.value ? styles.active : ''}`}
+              >
+                <input
+                  type="radio"
+                  name="deliveryMethod"
+                  value={m.value}
+                  checked={formData.deliveryMethod === m.value}
+                  onChange={handleChange}
+                />
+                <span>{m.label}</span>
+              </label>
+            ))}
           </div>
+
+          {selectedDelivery && selectedDelivery.freeFrom > 0 && (
+            <p className={isFreeDelivery ? styles.freeDelivery : styles.warning}>
+              {isFreeDelivery
+                ? `✓ Безкоштовна доставка (замовлення від ${selectedDelivery.freeFrom.toLocaleString('uk-UA')} ₴)`
+                : `Доставка платна. Безкоштовно при замовленні від ${selectedDelivery.freeFrom.toLocaleString('uk-UA')} ₴.`}
+            </p>
+          )}
+
+          {formData.deliveryMethod !== 'pickup' && (
+            <>
+              <div className={styles.field} style={{ marginTop: '16px' }}>
+                <label>Населений пункт *</label>
+                <input
+                  type="text"
+                  name="settlement"
+                  required
+                  value={formData.settlement}
+                  onChange={handleChange}
+                  placeholder="Наприклад: Київ"
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label>
+                  {formData.deliveryMethod === 'nova_poshta'
+                    ? 'Відділення Нової Пошти *'
+                    : 'Відділення / адреса *'}
+                </label>
+                <input
+                  type="text"
+                  name="department"
+                  required
+                  value={formData.department}
+                  onChange={handleChange}
+                  placeholder={
+                    formData.deliveryMethod === 'nova_poshta' ? 'Наприклад: №1' : 'Вулиця, будинок'
+                  }
+                />
+              </div>
+            </>
+          )}
 
           <h2 style={{ marginTop: '24px' }}>Спосіб оплати</h2>
 
           <div className={styles.paymentOptions}>
-            <label
-              className={`${styles.paymentOption} ${formData.paymentMethod === 'online' ? styles.active : ''}`}
-            >
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="online"
-                checked={formData.paymentMethod === 'online'}
-                onChange={handleChange}
-              />
-              <span>Онлайн-оплата карткою</span>
-            </label>
-
-            <label
-              className={`${styles.paymentOption} ${formData.paymentMethod === 'cod' ? styles.active : ''}`}
-            >
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="cod"
-                checked={formData.paymentMethod === 'cod'}
-                onChange={handleChange}
-              />
-              <span>Післяплата (при отриманні)</span>
-            </label>
+            {PAYMENT_METHODS.map((m) => (
+              <label
+                key={m.value}
+                className={`${styles.paymentOption} ${formData.paymentMethod === m.value ? styles.active : ''}`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value={m.value}
+                  checked={formData.paymentMethod === m.value}
+                  onChange={handleChange}
+                />
+                <span>{m.label}</span>
+              </label>
+            ))}
           </div>
 
           {formData.paymentMethod === 'cod' && (
             <p className={styles.warning}>
-              ⚠️ При післяплаті стягується додаткова комісія: 20 ₴ + 2% від суми замовлення. Комісія
-              становитиме: <strong>{codCommission.toFixed(2)} ₴</strong>
+              ⚠️ Післяплата "Нова Пошта" здійснюється за умови мінімальної передоплати на суму
+              доставки.
             </p>
           )}
 
@@ -176,7 +250,7 @@ export default function CheckoutPage() {
           {error && <p className={styles.error}>{error}</p>}
 
           <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-            {isSubmitting ? 'Обробка...' : `Підтвердити замовлення на ${finalTotal.toFixed(2)} ₴`}
+            {isSubmitting ? 'Обробка...' : `Підтвердити замовлення на ${totalPrice.toFixed(2)} ₴`}
           </button>
         </form>
 
@@ -193,21 +267,9 @@ export default function CheckoutPage() {
             ))}
           </ul>
 
-          <div className={styles.totalRow}>
-            <span>Сума товарів:</span>
-            <span>{totalPrice} ₴</span>
-          </div>
-
-          {formData.paymentMethod === 'cod' && (
-            <div className={styles.totalRow} style={{ color: '#f59e0b' }}>
-              <span>Комісія післяплати:</span>
-              <span>{codCommission.toFixed(2)} ₴</span>
-            </div>
-          )}
-
           <div className={styles.total}>
-            <span>Разом до сплати:</span>
-            <span>{finalTotal.toFixed(2)} ₴</span>
+            <span>Разом:</span>
+            <span>{totalPrice.toFixed(2)} ₴</span>
           </div>
         </div>
       </div>

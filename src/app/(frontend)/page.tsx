@@ -113,9 +113,9 @@ export default function HomePage() {
             <span>АГРОТЕХСЕЙЛ</span> — <br />
             ваш надійний партнер <br />у світі запчастин!
           </h2>
-          <a href="tel:+380674600995" className={styles.button}>
+          <Link href="/contacts" className={styles.button}>
             Зв’язатися з нами <ArrowIcon className={styles.arrow} />
-          </a>
+          </Link>
         </div>
       </section>
     </>
