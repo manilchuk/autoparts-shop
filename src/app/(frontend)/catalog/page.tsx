@@ -1,13 +1,72 @@
 import Link from 'next/link'
 import { getPayloadClient } from '@/lib/payload'
+import { ProductCard } from '@/components/products/ProductCard'
 import styles from './page.module.css'
 
 export const dynamic = 'force-dynamic'
 
-export default async function CatalogPage() {
+export default async function CatalogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ search?: string }>
+}) {
+  const params = await searchParams
+  const searchQuery = params.search?.trim() || ''
+
   const payload = await getPayloadClient()
 
-  // Отримуємо всі категорії верхнього рівня (без батьківської)
+  // Якщо є пошуковий запит — шукаємо товари
+  if (searchQuery) {
+    const productsData = await payload.find({
+      collection: 'products',
+      where: {
+        and: [
+          { isPublished: { equals: true } },
+          {
+            or: [{ name: { contains: searchQuery } }, { sku: { contains: searchQuery } }],
+          },
+        ],
+      },
+      limit: 50,
+      sort: '-createdAt',
+    })
+
+    return (
+      <div className={`container ${styles.catalog}`}>
+        <h1 className={styles.title}>Каталог товарів</h1>
+
+        <form action="/catalog" method="get" className={styles.searchForm}>
+          <input
+            type="text"
+            name="search"
+            defaultValue={searchQuery}
+            placeholder="Пошук за назвою або артикулом..."
+            className={styles.searchInput}
+          />
+          <button type="submit" className={styles.searchBtn}>
+            Знайти
+          </button>
+        </form>
+
+        <p className={styles.searchInfo}>
+          Результати пошуку за запитом: <strong>{searchQuery}</strong> (знайдено{' '}
+          {productsData.docs.length})
+        </p>
+
+        {productsData.docs.length === 0 ? (
+          <p className={styles.empty}>За вашим запитом нічого не знайдено.</p>
+        ) : (
+          <div className={styles.productsGrid}>
+            {productsData.docs.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  // Якщо пошуку немає — показуємо категорії
   const categoriesData = await payload.find({
     collection: 'categories',
     where: {
@@ -22,6 +81,18 @@ export default async function CatalogPage() {
   return (
     <div className={`container ${styles.catalog}`}>
       <h1 className={styles.title}>Каталог товарів</h1>
+
+      <form action="/catalog" method="get" className={styles.searchForm}>
+        <input
+          type="text"
+          name="search"
+          placeholder="Пошук за назвою або артикулом..."
+          className={styles.searchInput}
+        />
+        <button type="submit" className={styles.searchBtn}>
+          Знайти
+        </button>
+      </form>
 
       {categories.length === 0 ? (
         <p className={styles.empty}>Категорії поки що відсутні.</p>

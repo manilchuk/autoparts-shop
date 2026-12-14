@@ -203,3 +203,127 @@
     gap: 24px;
   }
 }
+
+.filtersAndProducts {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.filters {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.filters h3 {
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+.filterGroup {
+  margin-bottom: 20px;
+}
+
+.filterGroup h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+}
+
+.filterCheckbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.filterCheckbox input {
+  accent-color: var(--accent-color);
+  width: 16px;
+  height: 16px;
+}
+
+.priceInputs {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.priceInputs input {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.priceInputs input:focus {
+  border-color: var(--accent-color);
+}
+
+.filterGroup select {
+  width: 100%;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+}
+
+.filterApplyBtn {
+  width: 100%;
+  background-color: var(--accent-color);
+  color: var(--accent-text);
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+.filterApplyBtn:hover {
+  background-color: var(--accent-hover);
+}
+
+.filterResetBtn {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.productsList {
+  flex: 1;
+}
+
+@media (min-width: 768px) {
+  .filtersAndProducts {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .filters {
+    width: 280px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 100px;
+  }
+}

@@ -7,8 +7,22 @@ import styles from './page.module.css'
 
 export const dynamic = 'force-dynamic'
 
-export default async function CatalogSlugPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function CatalogSlugPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>
+  searchParams: Promise<{
+    brand?: string
+    inStock?: string
+    minPrice?: string
+    maxPrice?: string
+    sort?: string
+  }>
+}) {
   const { slug } = await params
+  const sp = await searchParams
+
   const payload = await getPayloadClient()
 
   // 1. Спочатку шукаємо категорію
@@ -50,15 +64,57 @@ export default async function CatalogSlugPage({ params }: { params: Promise<{ sl
       )
     }
 
-    // Якщо підкатегорій немає — показуємо товари цієї категорії
+    // Якщо підкатегорій немає — показуємо товари цієї категорії з фільтрами
+    const whereConditions: any[] = [
+      { category: { equals: category.id } },
+      { isPublished: { equals: true } },
+    ]
+
+    // Фільтр за брендом (може бути кілька)
+    if (sp.brand) {
+      const brandIds = sp.brand
+        .split(',')
+        .map((id) => Number(id))
+        .filter((id) => !isNaN(id))
+      if (brandIds.length > 0) {
+        whereConditions.push({ brand: { in: brandIds } })
+      }
+    }
+
+    // Фільтр за наявністю
+    if (sp.inStock === 'true') {
+      whereConditions.push({ stockQuantity: { greater_than: 0 } })
+    }
+
+    // Фільтр за ціною
+    if (sp.minPrice) {
+      whereConditions.push({ price: { greater_than_equal: Number(sp.minPrice) } })
+    }
+    if (sp.maxPrice) {
+      whereConditions.push({ price: { less_than_equal: Number(sp.maxPrice) } })
+    }
+
+    // Сортування
+    let sort = '-createdAt'
+    if (sp.sort === 'price_asc') sort = 'price'
+    else if (sp.sort === 'price_desc') sort = '-price'
+    else if (sp.sort === 'name_asc') sort = 'name'
+    else if (sp.sort === 'name_desc') sort = '-name'
+
     const productsData = await payload.find({
       collection: 'products',
-      where: {
-        category: { equals: category.id },
-        isPublished: { equals: true },
-      },
+      where: { and: whereConditions },
       limit: 50,
+      sort,
     })
+
+    // Отримуємо список брендів для фільтра (тільки ті, що є в цій категорії)
+    const brandsData = await payload.find({
+      collection: 'brands',
+      limit: 100,
+      sort: 'name',
+    })
+    const brands = brandsData.docs
 
     return (
       <div className={`container ${styles.product}`}>
@@ -66,15 +122,92 @@ export default async function CatalogSlugPage({ params }: { params: Promise<{ sl
           &larr; Назад до каталогу
         </Link>
         <h1 className={styles.title}>{category.title}</h1>
-        {productsData.docs.length === 0 ? (
-          <p className={styles.empty}>У цій категорії поки що немає товарів.</p>
-        ) : (
-          <div className={styles.productsGrid}>
-            {productsData.docs.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+
+        <div className={styles.filtersAndProducts}>
+          {/* Фільтри */}
+          <aside className={styles.filters}>
+            <h3>Фільтри</h3>
+
+            <form method="get" action={`/catalog/${category.slug}`}>
+              <div className={styles.filterGroup}>
+                <h4>Бренд</h4>
+                {brands.map((brand) => (
+                  <label key={brand.id} className={styles.filterCheckbox}>
+                    <input
+                      type="checkbox"
+                      name="brand"
+                      value={brand.id}
+                      defaultChecked={sp.brand?.split(',').includes(String(brand.id))}
+                    />
+                    <span>{brand.name}</span>
+                  </label>
+                ))}
+              </div>
+
+              <div className={styles.filterGroup}>
+                <h4>Наявність</h4>
+                <label className={styles.filterCheckbox}>
+                  <input
+                    type="checkbox"
+                    name="inStock"
+                    value="true"
+                    defaultChecked={sp.inStock === 'true'}
+                  />
+                  <span>Тільки в наявності</span>
+                </label>
+              </div>
+
+              <div className={styles.filterGroup}>
+                <h4>Ціна, ₴</h4>
+                <div className={styles.priceInputs}>
+                  <input
+                    type="number"
+                    name="minPrice"
+                    placeholder="Від"
+                    defaultValue={sp.minPrice}
+                  />
+                  <input
+                    type="number"
+                    name="maxPrice"
+                    placeholder="До"
+                    defaultValue={sp.maxPrice}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.filterGroup}>
+                <h4>Сортування</h4>
+                <select name="sort" defaultValue={sp.sort || ''}>
+                  <option value="">За замовчуванням</option>
+                  <option value="price_asc">Ціна: за зростанням</option>
+                  <option value="price_desc">Ціна: за спаданням</option>
+                  <option value="name_asc">Назва: А-Я</option>
+                  <option value="name_desc">Назва: Я-А</option>
+                </select>
+              </div>
+
+              <button type="submit" className={styles.filterApplyBtn}>
+                Застосувати
+              </button>
+              <Link href={`/catalog/${category.slug}`} className={styles.filterResetBtn}>
+                Скинути
+              </Link>
+            </form>
+          </aside>
+
+          {/* Товари */}
+          <div className={styles.productsList}>
+            {productsData.docs.length === 0 ? (
+              <p className={styles.empty}>У цій категорії поки що немає товарів.</p>
+            ) : (
+              <div className={styles.productsGrid}>
+                {productsData.docs.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     )
   }
@@ -95,7 +228,6 @@ export default async function CatalogSlugPage({ params }: { params: Promise<{ sl
     notFound()
   }
 
-  // Рендер сторінки товару (як було раніше)
   const mainImage = product.images?.[0]?.image
   const imageUrl = typeof mainImage === 'object' && mainImage?.url ? mainImage.url : null
 
