@@ -7,7 +7,6 @@
 }
 
 /* Верхня панель */
-
 .topBar {
   height: 40px;
   background-color: #f3f4f6;
@@ -45,7 +44,6 @@
 }
 
 /* Основна частина хедера */
-
 .headerContent {
   display: flex;
   align-items: center;
@@ -69,13 +67,11 @@
 }
 
 /* Десктопна навігація */
-
 .desktopNav {
   display: none;
 }
 
 /* Кнопки та дії */
-
 .actions {
   display: flex;
   align-items: center;
@@ -121,7 +117,6 @@
 }
 
 /* Бургер */
-
 .burger {
   display: flex;
   flex-direction: column;
@@ -157,7 +152,6 @@
 }
 
 /* Мобільне меню */
-
 .mobileMenu {
   position: fixed;
   top: 0;
@@ -189,15 +183,32 @@
   gap: 32px;
 }
 
-.mobileNav a {
+.mobileNavLink {
+  position: relative;
+  padding-bottom: 4px;
   font-size: 24px;
   font-weight: 600;
   color: var(--text-secondary);
   transition: color 0.2s;
 }
 
-.mobileNav a:hover {
+.mobileNavLink:hover {
   color: var(--text-primary);
+}
+
+.mobileNavLinkActive {
+  color: var(--text-primary);
+}
+
+.mobileNavLinkActive::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--accent-color);
+  border-radius: 2px;
 }
 
 .mobileDivider {
@@ -208,7 +219,6 @@
 }
 
 /* Мобільна адаптація */
-
 @media (max-width: 767px) {
   .grafikBtn {
     display: none;
@@ -216,7 +226,6 @@
 }
 
 /* Планшети та десктопи */
-
 @media (min-width: 768px) {
   .logoImage {
     width: 200px;
@@ -233,15 +242,32 @@
     gap: 24px;
   }
 
-  .desktopNav a {
+  .navLink {
+    position: relative;
+    padding: 8px 0;
     font-size: 15px;
     font-weight: 500;
     color: var(--text-secondary);
     transition: color 0.2s;
   }
 
-  .desktopNav a:hover {
+  .navLink:hover {
     color: var(--text-primary);
+  }
+
+  .navLinkActive {
+    color: var(--text-primary);
+  }
+
+  .navLinkActive::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--accent-color);
+    border-radius: 2px;
   }
 
   .cart {

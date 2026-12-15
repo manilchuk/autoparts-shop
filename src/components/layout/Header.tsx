@@ -3,10 +3,18 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { usePathname } from 'next/navigation'
 import { useCart } from '@/context/CartContext'
 import { LogoutButton } from '@/components/auth/LogoutButton'
 import { ScheduleModal } from './ScheduleModal'
 import styles from './Header.module.css'
+
+const navItems = [
+  { href: '/catalog', label: 'Товари та послуги', match: '/catalog' },
+  { href: '/delivery', label: 'Доставка та оплата', match: '/delivery' },
+  { href: '/about', label: 'Про нас', match: '/about' },
+  { href: '/contacts', label: 'Контакти', match: '/contacts' },
+]
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -15,6 +23,7 @@ export function Header() {
   const [user, setUser] = useState<any>(null)
 
   const { totalItems } = useCart()
+  const pathname = usePathname()
 
   useEffect(() => {
     setMounted(true)
@@ -43,6 +52,13 @@ export function Header() {
     setIsMenuOpen(false)
   }
 
+  const isActive = (match: string) => {
+    if (match === '/catalog') {
+      return pathname === '/catalog' || pathname.startsWith('/catalog/')
+    }
+    return pathname === match || pathname.startsWith(`${match}/`)
+  }
+
   return (
     <>
       <header className={styles.header}>
@@ -69,10 +85,15 @@ export function Header() {
           </Link>
 
           <nav className={styles.desktopNav}>
-            <Link href="/catalog">Товари та послуги</Link>
-            <Link href="/delivery">Доставка та оплата</Link>
-            <Link href="/about">Про нас</Link>
-            <Link href="/contacts">Контакти</Link>
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${styles.navLink} ${isActive(item.match) ? styles.navLinkActive : ''}`}
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           <div className={styles.actions}>
@@ -114,27 +135,22 @@ export function Header() {
           className={`${styles.mobileMenu} ${isMenuOpen ? styles.mobileMenuOpen : ''}`}
         >
           <nav className={styles.mobileNav}>
-            <Link href="/catalog" onClick={closeMenu}>
-              Товари та послуги
-            </Link>
-
-            <Link href="/delivery" onClick={closeMenu}>
-              Доставка та оплата
-            </Link>
-
-            <Link href="/about" onClick={closeMenu}>
-              Про нас
-            </Link>
-
-            <Link href="/contacts" onClick={closeMenu}>
-              Контакти
-            </Link>
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={closeMenu}
+                className={`${styles.mobileNavLink} ${isActive(item.match) ? styles.mobileNavLinkActive : ''}`}
+              >
+                {item.label}
+              </Link>
+            ))}
 
             <div className={styles.mobileDivider}></div>
 
             {user ? (
               <>
-                <Link href="/profile" onClick={closeMenu}>
+                <Link href="/profile" onClick={closeMenu} className={styles.mobileNavLink}>
                   Особистий кабінет
                 </Link>
 
@@ -143,7 +159,7 @@ export function Header() {
                 </div>
               </>
             ) : (
-              <Link href="/login" onClick={closeMenu}>
+              <Link href="/login" onClick={closeMenu} className={styles.mobileNavLink}>
                 Увійти / Зареєструватися
               </Link>
             )}
