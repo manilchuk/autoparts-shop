@@ -43,7 +43,7 @@ export default function ContactsPage() {
 
       <section className={styles.section}>
         <h2 className={styles.subtitle}>Як нас знайти</h2>
-        <p className={styles.address}>Киевская обл. г.Вишневое</p>
+        <p className={styles.address}>Київска обл. м.Вишневе</p>
         <div className={styles.mapWrapper}>
           <iframe
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d580.7475896387296!2d30.372208164007624!3d50.39169222325817!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40d4ca2d7464876b%3A0xf2b7bd1b20e55b56!2z0LLRg9C70LjRhtGPINCE0LLRgNC-0L_QtdC50YHRjNC60LAsIDE1LCDQvtGE0ZbRgS0xMywg0JLQuNGI0L3QtdCy0LUsINCa0LjRl9Cy0YHRjNC60LAg0L7QsdC70LDRgdGC0YwsIDA4MTMy!5e0!3m2!1suk!2sua!4v1797268964474!5m2!1suk!2sua"
