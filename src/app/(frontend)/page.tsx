@@ -22,7 +22,7 @@ const heroFeatures = [
 
 const categories = [
   { Icon: TruckIcon, title: 'для вантажівок', className: styles.truck },
-  { Icon: TractorIcon, title: 'для сільгосп-техніки', className: styles.tractor },
+  { Icon: TractorIcon, title: 'для сільгосптехніки', className: styles.tractor },
 ]
 
 const reasons = [
@@ -40,7 +40,7 @@ export default function HomePage() {
           <h1 className={styles.heroTitle}>
             Запчастини <br />
             для вантажівок <br />
-            та сільгосп-техніки
+            та сільгосптехніки
           </h1>
           <p className={styles.heroSubtitle}>
             Надійні запчастини. Вигідні ціни. <br />
@@ -89,7 +89,7 @@ export default function HomePage() {
       <section className={styles.why}>
         <div className={`container ${styles.whyGrid}`}>
           <div>
-            <h2 className={styles.title}>Чому обирають АГРОТЕХСЕЙЛ?</h2>
+            <h2 className={styles.title}>Чому обирають АГРОТЕХСЕЙЛ ПЛЮС?</h2>
             <ul className={styles.reasons}>
               {reasons.map(({ Icon, lines }) => (
                 <li key={lines.join(' ')} className={styles.reason}>
@@ -110,7 +110,7 @@ export default function HomePage() {
         <div className={styles.ctaImage} role="img" aria-label="Комбайн у полі" />
         <div className={styles.ctaContent}>
           <h2 className={styles.ctaTitle}>
-            <span>АГРОТЕХСЕЙЛ</span> — <br />
+            <span>АГРОТЕХСЕЙЛ ПЛЮС</span> — <br />
             ваш надійний партнер <br />у світі запчастин!
           </h2>
           <Link href="/contacts" className={styles.button}>

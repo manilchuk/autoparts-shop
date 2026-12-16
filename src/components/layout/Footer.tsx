@@ -61,10 +61,10 @@ export function Footer() {
   return (
     <footer className={styles.footer}>
       <div className={`container ${styles.top}`}>
-        <Link href="/" className={styles.logoLink} aria-label="Агротехсейл — на головну">
+        <Link href="/" className={styles.logoLink} aria-label="Агротехсейл Плюс — на головну">
           <Image
             src="/logo1.webp"
-            alt="ATS Агротехсейл"
+            alt="ATS Агротехсейл Плюс"
             width={200}
             height={60}
             unoptimized
@@ -100,7 +100,7 @@ export function Footer() {
 
       <div className="container">
         <p className={styles.copyright}>
-          &copy; {new Date().getFullYear()} Агротехсейл. Всі права захищені.
+          &copy; {new Date().getFullYear()} АГРОТЕХСЕЙЛ ПЛЮС. Всі права захищені.
         </p>
       </div>
     </footer>

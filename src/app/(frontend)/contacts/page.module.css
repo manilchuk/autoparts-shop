@@ -15,11 +15,12 @@
 }
 
 .subtitle {
-  padding-left: 14px;
-  border-left: 7px solid var(--accent-color);
-  font-size: 20px;
-  line-height: 1.2;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-secondary);
   margin-bottom: 16px;
+  padding-left: 0;
+  border-left: none;
 }
 
 .infoList {
@@ -77,6 +78,69 @@
   display: block;
 }
 
+/* Менеджери */
+.managersList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.managerCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.managerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.managerName {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.managerPhone {
+  font-size: 15px;
+  color: var(--accent-color);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.managerIcons {
+  display: flex;
+  gap: 12px;
+}
+
+.messengerIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: var(--bg-tertiary);
+  transition: opacity 0.2s;
+}
+
+.messengerIcon:hover {
+  opacity: 0.8;
+}
+
+.messengerIcon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
 @media (min-width: 768px) {
   .contacts {
     padding: 48px 24px 80px;
@@ -98,5 +162,11 @@
 
   .mapWrapper {
     height: 450px;
+  }
+
+  .managerCard {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 }

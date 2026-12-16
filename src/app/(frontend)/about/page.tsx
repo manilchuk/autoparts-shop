@@ -19,7 +19,7 @@ export default function AboutPage() {
         <dl className={styles.infoList}>
           <div className={styles.infoRow}>
             <dt>Назва:</dt>
-            <dd>АГРОТЕХСЕЙЛ</dd>
+            <dd>АГРОТЕХСЕЙЛ ПЛЮС</dd>
           </div>
           <div className={styles.infoRow}>
             <dt>Тип компанії:</dt>
