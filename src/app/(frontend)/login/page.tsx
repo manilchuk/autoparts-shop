@@ -9,6 +9,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [isForgotPassword, setIsForgotPassword] = useState(false)
+  const [resetSent, setResetSent] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -26,12 +28,89 @@ export default function LoginPage() {
         throw new Error('Невірний email або пароль')
       }
 
-      // Повне перезавантаження для оновлення Хедера
       window.location.href = '/profile'
     } catch (err: any) {
       setError(err.message)
-      setIsLoading(false) // Важливо скинути стан завантаження при помилці
+      setIsLoading(false)
     }
+  }
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsLoading(true)
+    setError('')
+
+    try {
+      const res = await fetch('/api/users/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+
+      if (!res.ok) {
+        throw new Error('Помилка відправки листа')
+      }
+
+      setResetSent(true)
+    } catch (err: any) {
+      setError(err.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // Функція для повернення до форми входу
+  const handleBackToLogin = () => {
+    setIsForgotPassword(false)
+    setResetSent(false)
+    setError('')
+  }
+
+  if (resetSent) {
+    return (
+      <div className={styles.authPage}>
+        <div className={styles.authCard}>
+          <h1>Лист надіслано</h1>
+          <p className={styles.successText}>
+            Ми надіслали лист на вашу пошту з посиланням для скидання паролю. Будь ласка, перевірте
+            пошту.
+          </p>
+          <button onClick={handleBackToLogin} className={styles.btnLink}>
+            Повернутися до входу
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (isForgotPassword) {
+    return (
+      <div className={styles.authPage}>
+        <div className={styles.authCard}>
+          <h1>Відновлення паролю</h1>
+          {error && <p className={styles.error}>{error}</p>}
+          <form onSubmit={handleForgotPassword} className={styles.form}>
+            <div className={styles.field}>
+              <label>Email *</label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <button type="submit" disabled={isLoading} className={styles.btn}>
+              {isLoading ? 'Відправка...' : 'Надіслати посилання'}
+            </button>
+          </form>
+          <p className={styles.switchLink}>
+            <button onClick={handleBackToLogin} className={styles.linkBtn}>
+              Повернутися до входу
+            </button>
+          </p>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -59,6 +138,11 @@ export default function LoginPage() {
         </form>
         <p className={styles.switchLink}>
           Немає акаунту? <Link href="/register">Зареєструватися</Link>
+        </p>
+        <p className={styles.switchLink}>
+          <button onClick={() => setIsForgotPassword(true)} className={styles.linkBtn}>
+            Забули пароль?
+          </button>
         </p>
       </div>
     </div>
