@@ -70,6 +70,7 @@
 
 .btnLink {
   display: block;
+  width: 100%;
   text-align: center;
   background-color: var(--accent-color);
   color: white;
@@ -77,7 +78,15 @@
   border-radius: 8px;
   text-decoration: none;
   font-weight: 600;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 16px;
   margin-top: 16px;
+}
+
+.btnLink:hover {
+  background-color: var(--accent-hover);
 }
 
 .switchLink {
@@ -99,7 +108,7 @@
   border-radius: 8px;
   font-size: 14px;
   margin-bottom: 16px;
-  white-space: pre-wrap; /* Щоб \n працював як перенос рядка */
+  white-space: pre-wrap;
 }
 
 .successText {
@@ -109,22 +118,18 @@
   line-height: 1.5;
 }
 
-.btnLink {
-  display: block;
-  width: 100%;
-  text-align: center;
-  background-color: var(--accent-color);
-  color: white;
-  padding: 14px;
-  border-radius: 8px;
-  text-decoration: none;
-  font-weight: 600;
+.linkBtn {
+  background: none;
   border: none;
+  color: var(--accent-color);
+  font-size: 14px;
   cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 0;
   font-family: inherit;
-  font-size: 16px;
 }
 
-.btnLink:hover {
-  background-color: var(--accent-hover);
+.linkBtn:hover {
+  color: var(--accent-hover);
 }
