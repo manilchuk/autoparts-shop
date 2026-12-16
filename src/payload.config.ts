@@ -43,7 +43,7 @@ export default buildConfig({
   }),
   sharp,
   email: resendAdapter({
-    defaultFromAddress: process.env.EMAIL_FROM || 'onboarding@resend.dev',
+    defaultFromAddress: process.env.EMAIL_FROM || 'noreply@atsp.com.ua',
     defaultFromName: 'AutoParts Shop',
     apiKey: process.env.RESEND_API_KEY || '',
   }),
@@ -58,5 +58,17 @@ export default buildConfig({
       },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
     }),
+  ],
+  cors: [
+    'https://atsp.com.ua',
+    'https://www.atsp.com.ua',
+    'https://autoparts-shop-five.vercel.app',
+    'http://localhost:3000',
+  ],
+  csrf: [
+    'https://atsp.com.ua',
+    'https://www.atsp.com.ua',
+    'https://autoparts-shop-five.vercel.app',
+    'http://localhost:3000',
   ],
 })
