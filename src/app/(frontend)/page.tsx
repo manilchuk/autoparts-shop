@@ -26,10 +26,28 @@ const categories = [
 ]
 
 const reasons = [
-  { Icon: ThumbIcon, lines: ['Висока якість', 'продукції'] },
-  { Icon: TagIcon, lines: ['Конкурентні', 'ціни'] },
-  { Icon: DeliveryIcon, lines: ['Швидка', 'доставка'] },
-  { Icon: HeadsetIcon, lines: ['Професійна', 'підтримка'] },
+  {
+    Icon: ThumbIcon,
+    title: 'Тільки перевірені бренди',
+    subtitle: 'Заводський оригінал та якісний аналог',
+    description: 'Офіційна гарантія на запчастини та шини, сертифікати якості',
+  },
+  {
+    Icon: TagIcon,
+    title: 'Робота з ПДВ та конкурентні ціни',
+    description: 'Повний пакет документів для ФГ, ТОВ і ФОП, знижки постійним клієнтам',
+  },
+  {
+    Icon: DeliveryIcon,
+    title: 'Відправка в день замовлення',
+    description: 'Нова Пошта, САТ, власним транспортом або самовивіз — при замовленні до 13:00',
+  },
+  {
+    Icon: HeadsetIcon,
+    title: 'Експертний підбір шин і запчастин',
+    description:
+      'Підберемо модель та слойність шин, а також запчастини за каталожним номером або фото під вашу техніку',
+  },
 ]
 
 export default function HomePage() {
@@ -38,13 +56,12 @@ export default function HomePage() {
       <section className={styles.hero}>
         <div className={`container ${styles.heroContent}`}>
           <h1 className={styles.heroTitle}>
-            Запчастини <br />
-            для вантажівок <br />
-            та сільгосптехніки
+            Запчастини до <br /> сільгосптехніки <br />
+            та вантажівок
           </h1>
           <p className={styles.heroSubtitle}>
-            Надійні запчастини. Вигідні ціни. <br />
-            Швидка доставка по всій Україні.
+            А також шини для агротехніки, спецтехніки, <br />
+            вантажних і легкових авто.
           </p>
           <Link href="/catalog" className={styles.button}>
             Перейти до каталогу <ArrowIcon className={styles.arrow} />
@@ -91,13 +108,13 @@ export default function HomePage() {
           <div>
             <h2 className={styles.title}>Чому обирають АГРОТЕХСЕЙЛ ПЛЮС?</h2>
             <ul className={styles.reasons}>
-              {reasons.map(({ Icon, lines }) => (
-                <li key={lines.join(' ')} className={styles.reason}>
+              {reasons.map(({ Icon, title, description }) => (
+                <li key={title} className={styles.reason}>
                   <Icon className={styles.reasonIcon} />
-                  <span>
-                    {lines[0]} <br />
-                    {lines[1]}
-                  </span>
+                  <div className={styles.reasonContent}>
+                    <span className={styles.reasonTitle}>{title}</span>
+                    {description && <span className={styles.reasonDescription}>{description}</span>}
+                  </div>
                 </li>
               ))}
             </ul>
