@@ -41,12 +41,15 @@
 }
 
 .categoryImageWrapper {
-  width: 80px;
-  height: 80px;
+  width: 120px;
+  height: 120px;
   margin-bottom: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: var(--bg-tertiary);
 }
 
 .categoryImage {
@@ -56,7 +59,7 @@
 }
 
 .categoryPlaceholder {
-  font-size: 40px;
+  font-size: 48px;
   opacity: 0.5;
 }
 
