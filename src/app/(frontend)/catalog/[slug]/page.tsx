@@ -5,6 +5,33 @@ import { ProductCard } from '@/components/products/ProductCard'
 import { AddToCartButton } from '@/components/products/AddToCartButton'
 import styles from './page.module.css'
 
+// Функція для витягування тексту з Rich Text (Lexical)
+const extractTextFromRichText = (richText: any): string => {
+  if (!richText || !richText.root || !richText.root.children) {
+    return ''
+  }
+
+  const extractFromNode = (node: any): string => {
+    if (node.type === 'text') {
+      return node.text || ''
+    }
+    if (node.children) {
+      return node.children.map(extractFromNode).join('')
+    }
+    return ''
+  }
+
+  return richText.root.children
+    .map((child: any) => {
+      if (child.type === 'paragraph') {
+        return extractFromNode(child)
+      }
+      return ''
+    })
+    .filter(Boolean)
+    .join('\n\n')
+}
+
 export const dynamic = 'force-dynamic'
 
 export default async function CatalogSlugPage({
@@ -30,7 +57,7 @@ export default async function CatalogSlugPage({
     collection: 'categories',
     where: { slug: { equals: slug } },
     limit: 1,
-    depth: 2, // Щоб підтягнути image
+    depth: 2,
   })
 
   const category = categoryData.docs[0]
@@ -41,13 +68,12 @@ export default async function CatalogSlugPage({
       collection: 'categories',
       where: { parent: { equals: category.id } },
       sort: 'title',
-      depth: 2, // Щоб підтягнути image для підкатегорій
+      depth: 2,
     })
 
     const subcategories = subcategoriesData.docs
 
     if (subcategories.length > 0) {
-      // Показуємо підкатегорії з зображеннями
       return (
         <div className={`container ${styles.product}`}>
           <Link href="/catalog" className={styles.backLink}>
@@ -75,7 +101,6 @@ export default async function CatalogSlugPage({
       )
     }
 
-    // Якщо підкатегорій немає — показуємо товари цієї категорії з фільтрами
     const whereConditions: any[] = [
       { category: { equals: category.id } },
       { isPublished: { equals: true } },
@@ -236,6 +261,9 @@ export default async function CatalogSlugPage({
   const mainImage = product.images?.[0]?.image
   const imageUrl = typeof mainImage === 'object' && mainImage?.url ? mainImage.url : null
 
+  // Витягуємо текст з опису
+  const descriptionText = extractTextFromRichText(product.description)
+
   return (
     <div className={`container ${styles.product}`}>
       <Link href="/catalog" className={styles.backLink}>
@@ -263,6 +291,13 @@ export default async function CatalogSlugPage({
           </p>
 
           <AddToCartButton product={product} />
+
+          {descriptionText && (
+            <div className={styles.description}>
+              <h2>Опис</h2>
+              <p>{descriptionText}</p>
+            </div>
+          )}
 
           {product.specifications && product.specifications.length > 0 && (
             <div className={styles.specs}>

@@ -83,6 +83,24 @@
   margin-bottom: 24px;
 }
 
+.description {
+  margin-top: 24px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 24px;
+}
+
+.description h2 {
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+.description p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+
 .addToCart {
   background-color: var(--accent-color);
   color: white;
