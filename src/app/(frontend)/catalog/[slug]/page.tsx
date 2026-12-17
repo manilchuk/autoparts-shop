@@ -30,6 +30,7 @@ export default async function CatalogSlugPage({
     collection: 'categories',
     where: { slug: { equals: slug } },
     limit: 1,
+    depth: 2, // Щоб підтягнути image
   })
 
   const category = categoryData.docs[0]
@@ -40,12 +41,13 @@ export default async function CatalogSlugPage({
       collection: 'categories',
       where: { parent: { equals: category.id } },
       sort: 'title',
+      depth: 2, // Щоб підтягнути image для підкатегорій
     })
 
     const subcategories = subcategoriesData.docs
 
     if (subcategories.length > 0) {
-      // Показуємо підкатегорії
+      // Показуємо підкатегорії з зображеннями
       return (
         <div className={`container ${styles.product}`}>
           <Link href="/catalog" className={styles.backLink}>
@@ -54,11 +56,20 @@ export default async function CatalogSlugPage({
           <h1 className={styles.title}>{category.title}</h1>
           <p className={styles.subtitle}>Оберіть підкатегорію:</p>
           <div className={styles.subcategoriesGrid}>
-            {subcategories.map((sub) => (
-              <Link key={sub.id} href={`/catalog/${sub.slug}`} className={styles.subcategoryCard}>
-                <h3>{sub.title}</h3>
-              </Link>
-            ))}
+            {subcategories.map((sub) => {
+              const subImage =
+                sub.image && typeof sub.image === 'object' && sub.image.url ? sub.image.url : null
+              return (
+                <Link key={sub.id} href={`/catalog/${sub.slug}`} className={styles.subcategoryCard}>
+                  {subImage && (
+                    <div className={styles.subcategoryImageWrapper}>
+                      <img src={subImage} alt={sub.title} className={styles.subcategoryImage} />
+                    </div>
+                  )}
+                  <h3>{sub.title}</h3>
+                </Link>
+              )
+            })}
           </div>
         </div>
       )
@@ -70,7 +81,6 @@ export default async function CatalogSlugPage({
       { isPublished: { equals: true } },
     ]
 
-    // Фільтр за брендом (може бути кілька)
     if (sp.brand) {
       const brandIds = sp.brand
         .split(',')
@@ -81,12 +91,10 @@ export default async function CatalogSlugPage({
       }
     }
 
-    // Фільтр за наявністю
     if (sp.inStock === 'true') {
       whereConditions.push({ stockQuantity: { greater_than: 0 } })
     }
 
-    // Фільтр за ціною
     if (sp.minPrice) {
       whereConditions.push({ price: { greater_than_equal: Number(sp.minPrice) } })
     }
@@ -94,7 +102,6 @@ export default async function CatalogSlugPage({
       whereConditions.push({ price: { less_than_equal: Number(sp.maxPrice) } })
     }
 
-    // Сортування
     let sort = '-createdAt'
     if (sp.sort === 'price_asc') sort = 'price'
     else if (sp.sort === 'price_desc') sort = '-price'
@@ -108,7 +115,6 @@ export default async function CatalogSlugPage({
       sort,
     })
 
-    // Отримуємо список брендів для фільтра (тільки ті, що є в цій категорії)
     const brandsData = await payload.find({
       collection: 'brands',
       limit: 100,
@@ -124,7 +130,6 @@ export default async function CatalogSlugPage({
         <h1 className={styles.title}>{category.title}</h1>
 
         <div className={styles.filtersAndProducts}>
-          {/* Фільтри */}
           <aside className={styles.filters}>
             <h3>Фільтри</h3>
 
@@ -195,7 +200,6 @@ export default async function CatalogSlugPage({
             </form>
           </aside>
 
-          {/* Товари */}
           <div className={styles.productsList}>
             {productsData.docs.length === 0 ? (
               <p className={styles.empty}>У цій категорії поки що немає товарів.</p>
@@ -220,6 +224,7 @@ export default async function CatalogSlugPage({
       isPublished: { equals: true },
     },
     limit: 1,
+    depth: 2,
   })
 
   const product = productsData.docs[0]
