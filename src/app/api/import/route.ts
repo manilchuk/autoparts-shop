@@ -3,6 +3,56 @@ import { headers } from 'next/headers'
 import { getPayloadClient } from '@/lib/payload'
 import * as xlsx from 'xlsx'
 
+// Функція транслітерації українських літер
+const transliterate = (text: string) => {
+  const map: Record<string, string> = {
+    а: 'a',
+    б: 'b',
+    в: 'v',
+    г: 'h',
+    ґ: 'g',
+    д: 'd',
+    е: 'e',
+    є: 'ye',
+    ж: 'zh',
+    з: 'z',
+    и: 'y',
+    і: 'i',
+    ї: 'yi',
+    й: 'y',
+    к: 'k',
+    л: 'l',
+    м: 'm',
+    н: 'n',
+    о: 'o',
+    п: 'p',
+    р: 'r',
+    с: 's',
+    т: 't',
+    у: 'u',
+    ф: 'f',
+    х: 'kh',
+    ц: 'ts',
+    ч: 'ch',
+    ш: 'sh',
+    щ: 'shch',
+    ь: '',
+    ю: 'yu',
+    я: 'ya',
+  }
+  return text
+    .split('')
+    .map((char) => map[char] || char)
+    .join('')
+}
+
+// Функція генерації slug з назви
+const generateSlug = (title: string) => {
+  return transliterate(title.toLowerCase())
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
 export async function POST(req: Request) {
   try {
     const payload = await getPayloadClient()
@@ -30,94 +80,98 @@ export async function POST(req: Request) {
     let updatedCount = 0
     const errors: string[] = []
 
+    // Функція для отримання або створення категорії за шляхом
+    const getOrCreateCategory = async (categoryPath: string): Promise<any> => {
+      const parts = categoryPath
+        .split('/')
+        .map((p) => p.trim())
+        .filter(Boolean)
+
+      if (parts.length === 0) {
+        throw new Error('Порожній шлях категорії')
+      }
+
+      let parentId: any = undefined
+      let currentCategory: any = null
+
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i]
+
+        // Шукаємо категорію з такою назвою та батьківською (якщо є)
+        const where: any = { title: { equals: part } }
+        if (parentId) {
+          where.parent = { equals: parentId }
+        } else {
+          where.parent = { exists: false }
+        }
+
+        const existing = await payload.find({
+          collection: 'categories',
+          where,
+          limit: 1,
+        })
+
+        if (existing.docs.length > 0) {
+          currentCategory = existing.docs[0]
+          parentId = currentCategory.id
+        } else {
+          // Створюємо нову категорію
+          const slug = generateSlug(part)
+          const newCategory = await payload.create({
+            collection: 'categories',
+            data: {
+              title: part,
+              slug,
+              ...(parentId ? { parent: parentId } : {}),
+            },
+            draft: false,
+          })
+          currentCategory = newCategory
+          parentId = newCategory.id
+        }
+      }
+
+      return currentCategory
+    }
+
     for (const row of data) {
       try {
         const sku = String(row['Артикул'] || row['sku'] || '').trim()
         const name = String(row['Назва'] || row['name'] || '').trim()
         const price = Number(row['Ціна'] || row['price'] || 0)
-        const categoryName = String(row['Категорія'] || row['category'] || '').trim()
+        const categoryPath = String(row['Категорія'] || row['category'] || '').trim()
 
-        // Перевірка обов'язкових полів
         if (!sku || !name) {
           errors.push(`Рядок з SKU "${sku || 'невідомий'}" пропущено: відсутня назва або артикул.`)
           continue
         }
 
-        if (!categoryName) {
+        if (!categoryPath) {
           errors.push(`Рядок з SKU "${sku}" пропущено: не вказана категорія.`)
           continue
         }
 
-        // Функція транслітерації українських літер
-        const transliterate = (text: string) => {
-          const map: Record<string, string> = {
-            а: 'a',
-            б: 'b',
-            в: 'v',
-            г: 'h',
-            ґ: 'g',
-            д: 'd',
-            е: 'e',
-            є: 'ye',
-            ж: 'zh',
-            з: 'z',
-            и: 'y',
-            і: 'i',
-            ї: 'yi',
-            й: 'y',
-            к: 'k',
-            л: 'l',
-            м: 'm',
-            н: 'n',
-            о: 'o',
-            п: 'p',
-            р: 'r',
-            с: 's',
-            т: 't',
-            у: 'u',
-            ф: 'f',
-            х: 'kh',
-            ц: 'ts',
-            ч: 'ch',
-            ш: 'sh',
-            щ: 'shch',
-            ь: '',
-            ю: 'yu',
-            я: 'ya',
-          }
-          return text
-            .split('')
-            .map((char) => map[char] || char)
-            .join('')
-        }
-
-        // Генеруємо slug: SKU + перші 3-4 слова назви (з транслітерацією)
+        // Генеруємо slug для товару
         const nameWords = transliterate(name.toLowerCase())
-          .replace(/[^a-z0-9\s]/gi, '') // Видаляємо спецсимволи, залишаємо латиницю, цифри, пробіли
+          .replace(/[^a-z0-9\s]/gi, '')
           .trim()
-          .split(/\s+/) // Розбиваємо на слова
-          .slice(0, 4) // Беремо перші 4 слова
-          .join('-') // З'єднуємо дефісами
+          .split(/\s+/)
+          .slice(0, 4)
+          .join('-')
 
-        const slug = `${sku.toLowerCase()}-${nameWords}`
-          .replace(/-+/g, '-') // Замінюємо кілька дефісів на один
-          .replace(/^-|-$/g, '') // Видаляємо дефіси на початку та в кінці
+        const slug = `${sku.toLowerCase()}-${nameWords}`.replace(/-+/g, '-').replace(/^-|-$/g, '')
 
-        // Шукаємо категорію за точним збігом
-        const existingCategory = await payload.find({
-          collection: 'categories',
-          where: { title: { equals: categoryName } },
-          limit: 1,
-        })
-
-        if (existingCategory.docs.length === 0) {
+        // Отримуємо або створюємо категорію за шляхом
+        let categoryId: any
+        try {
+          const category = await getOrCreateCategory(categoryPath)
+          categoryId = category.id
+        } catch (err: any) {
           errors.push(
-            `Рядок з SKU "${sku}" пропущено: категорія "${categoryName}" не знайдена в базі.`,
+            `Рядок з SKU "${sku}" пропущено: помилка категорії "${categoryPath}": ${err.message}`,
           )
           continue
         }
-
-        const categoryId = existingCategory.docs[0].id
 
         // Шукаємо існуючий товар за SKU
         const existing = await payload.find({
@@ -136,7 +190,6 @@ export async function POST(req: Request) {
         }
 
         if (existing.docs.length > 0) {
-          // Оновлюємо існуючий (slug не змінюємо, щоб не ламати посилання)
           await payload.update({
             collection: 'products',
             id: existing.docs[0].id,
@@ -144,7 +197,6 @@ export async function POST(req: Request) {
           })
           updatedCount++
         } else {
-          // Створюємо новий
           await payload.create({
             collection: 'products',
             data: {
