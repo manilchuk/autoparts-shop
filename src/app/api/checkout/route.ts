@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { getPayloadClient } from '@/lib/payload'
+import { sendTelegramMessage } from '@/lib/telegram'
 
 export async function POST(req: Request) {
   try {
@@ -22,9 +23,31 @@ export async function POST(req: Request) {
 
     const payload = await getPayloadClient()
     const headersList = await headers()
-
-    // Отримуємо користувача (якщо він авторизований)
     const { user } = await payload.auth({ headers: headersList })
+
+    // Перевіряємо залишки перед створенням замовлення
+    for (const item of items) {
+      const product = await payload.findByID({
+        collection: 'products',
+        id: item.product.id,
+      })
+
+      if (!product) {
+        return NextResponse.json(
+          { error: `Товар "${item.product.name}" не знайдено` },
+          { status: 400 },
+        )
+      }
+
+      if (product.stockQuantity < item.quantity) {
+        return NextResponse.json(
+          {
+            error: `Недостатньо товару "${product.name}" на складі. Доступно: ${product.stockQuantity}`,
+          },
+          { status: 400 },
+        )
+      }
+    }
 
     const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`
 
@@ -48,12 +71,62 @@ export async function POST(req: Request) {
         shippingAddress,
         items: formattedItems,
         total,
-        paymentMethod: paymentMethod === 'cod' ? 'Післяплата' : 'Онлайн-оплата',
+        paymentMethod,
         comment,
         status,
-        customer: user ? user.id : undefined, // Прив'язуємо до користувача
+        customer: user ? user.id : undefined,
       },
     })
+
+    // Зменшуємо залишки товарів
+    for (const item of items) {
+      const product = await payload.findByID({
+        collection: 'products',
+        id: item.product.id,
+      })
+
+      const newStock = Math.max(0, product.stockQuantity - item.quantity)
+
+      await payload.update({
+        collection: 'products',
+        id: item.product.id,
+        data: {
+          stockQuantity: newStock,
+        },
+      })
+    }
+
+    // Відправляємо сповіщення в Telegram
+    const itemsList = items
+      .map(
+        (item: any) =>
+          `• ${item.product.name} x${item.quantity} — ${item.product.price * item.quantity} ₴`,
+      )
+      .join('\n')
+
+    const telegramMessage = `
+🛒 <b>Нове замовлення №${orderNumber}</b>
+
+👤 <b>Покупець:</b> ${customerName}
+📞 <b>Телефон:</b> ${customerPhone}
+✉️ <b>Email:</b> ${customerEmail}
+🚚 <b>Доставка:</b> ${shippingAddress}
+💳 <b>Оплата:</b> ${paymentMethod || 'Не вказано'}
+
+📦 <b>Товари:</b>
+${itemsList}
+
+💰 <b>Разом:</b> ${total} ₴
+${comment ? `\n💬 <b>Коментар:</b> ${comment}` : ''}
+
+🕒 ${new Date().toLocaleString('uk-UA')}
+    `.trim()
+
+    const sent = await sendTelegramMessage(telegramMessage)
+
+    if (!sent) {
+      console.error('Failed to send Telegram notification for order:', orderNumber)
+    }
 
     return NextResponse.json({ success: true, orderId: order.id, orderNumber: order.orderNumber })
   } catch (error) {
