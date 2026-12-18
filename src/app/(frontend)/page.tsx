@@ -11,6 +11,7 @@ import {
   TractorIcon,
   TruckIcon,
 } from './icons'
+import { FloatingCallbackButton } from '@/components/feedback/FloatingCallbackButton'
 import styles from './page.module.css'
 
 const heroFeatures = [
@@ -135,6 +136,8 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+
+      <FloatingCallbackButton />
     </>
   )
 }

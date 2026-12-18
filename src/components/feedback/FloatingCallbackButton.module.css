@@ -1,0 +1,56 @@
+.floatingBtn {
+  position: fixed;
+  right: 16px;
+  bottom: 80px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 96px;
+  padding: 12px 8px;
+  background-color: var(--accent-color);
+  color: var(--accent-text);
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
+  font-family: inherit;
+}
+
+.floatingBtn:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-3px);
+}
+
+.icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.text {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .floatingBtn {
+    right: 24px;
+    bottom: 100px;
+    width: 120px;
+    padding: 16px 12px;
+  }
+
+  .icon {
+    font-size: 28px;
+  }
+
+  .text {
+    font-size: 12px;
+  }
+}
