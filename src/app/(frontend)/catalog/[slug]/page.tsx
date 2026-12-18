@@ -3,7 +3,87 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ProductCard } from '@/components/products/ProductCard'
 import { AddToCartButton } from '@/components/products/AddToCartButton'
+import type { Metadata } from 'next'
 import styles from './page.module.css'
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
+  const { slug } = await params
+  const payload = await getPayloadClient()
+
+  // Спочатку шукаємо категорію
+  const categoryData = await payload.find({
+    collection: 'categories',
+    where: { slug: { equals: slug } },
+    limit: 1,
+  })
+
+  if (categoryData.docs[0]) {
+    const category = categoryData.docs[0]
+    return {
+      title: category.title,
+      description: `Категорія ${category.title} — запчастини та шини для сільгосптехніки та вантажівок.`,
+      alternates: {
+        canonical: `/catalog/${slug}`,
+      },
+    }
+  }
+
+  // Якщо категорії немає — шукаємо товар
+  const productsData = await payload.find({
+    collection: 'products',
+    where: { slug: { equals: slug }, isPublished: { equals: true } },
+    limit: 1,
+    depth: 1,
+  })
+
+  const product = productsData.docs[0]
+
+  if (!product) {
+    return {
+      title: 'Товар не знайдено',
+    }
+  }
+
+  // Витягуємо зображення товару
+  const mainImage = product.images?.[0]?.image
+  const imageUrl =
+    typeof mainImage === 'object' && mainImage?.url ? mainImage.url : '/images/OG-image.webp'
+
+  const descriptionText = product.name
+    ? `${product.name} — купити в АГРОТЕХСЕЙЛ ПЛЮС. Ціна ${product.price} ₴. Доставка по Україні.`
+    : 'Запчастини та шини для сільгосптехніки та вантажівок.'
+
+  return {
+    title: product.name,
+    description: descriptionText,
+    alternates: {
+      canonical: `/catalog/${slug}`,
+    },
+    openGraph: {
+      title: product.name,
+      description: descriptionText,
+      url: `/catalog/${slug}`,
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: product.name,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: product.name,
+      description: descriptionText,
+      images: [imageUrl],
+    },
+  }
+}
 
 // Функція для витягування тексту з Rich Text (Lexical)
 const extractTextFromRichText = (richText: any): string => {

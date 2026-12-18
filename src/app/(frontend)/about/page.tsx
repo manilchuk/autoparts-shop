@@ -1,4 +1,11 @@
+import type { Metadata } from 'next'
 import styles from './page.module.css'
+
+export const metadata: Metadata = {
+  title: 'Про нас',
+  description:
+    'ТОВ «АГРОТЕХСЕЙЛ ПЛЮС» — надійний постачальник запчастин та шин для сільськогосподарської й вантажної техніки в Україні.',
+}
 
 export default function AboutPage() {
   return (

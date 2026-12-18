@@ -1,4 +1,11 @@
+import type { Metadata } from 'next'
 import styles from './page.module.css'
+
+export const metadata: Metadata = {
+  title: 'Доставка та оплата',
+  description:
+    "Умови доставки та оплати. Нова Пошта, SAT, кур'єр, самовивіз. Післяплата, безготівковий розрахунок, готівка.",
+}
 
 const deliveryMethods = [
   {

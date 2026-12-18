@@ -3,6 +3,16 @@ import { redirect } from 'next/navigation'
 import { getPayloadClient } from '@/lib/payload'
 import Link from 'next/link'
 import styles from './page.module.css'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Особистий кабінет',
+  description: 'Особистий кабінет покупця. Історія замовлень, профіль, адреси.',
+  robots: {
+    index: false,
+    follow: false,
+  },
+}
 
 export const dynamic = 'force-dynamic'
 

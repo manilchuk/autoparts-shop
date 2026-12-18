@@ -1,7 +1,18 @@
 import Link from 'next/link'
 import { getPayloadClient } from '@/lib/payload'
 import { ProductCard } from '@/components/products/ProductCard'
+import type { Metadata } from 'next'
 import styles from './page.module.css'
+
+export const metadata: Metadata = {
+  title: 'Каталог товарів',
+  description:
+    'Каталог запчастин та шин для сільгосптехніки та вантажівок. Широкий асортимент, доступні ціни.',
+  openGraph: {
+    title: 'Каталог товарів | АГРОТЕХСЕЙЛ ПЛЮС',
+    description: 'Каталог запчастин та шин для сільгосптехніки та вантажівок.',
+  },
+}
 
 export const dynamic = 'force-dynamic'
 

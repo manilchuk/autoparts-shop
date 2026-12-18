@@ -1,4 +1,11 @@
+import type { Metadata } from 'next'
 import styles from './page.module.css'
+
+export const metadata: Metadata = {
+  title: 'Контакти',
+  description:
+    'Контактна інформація АГРОТЕХСЕЙЛ ПЛЮС. Телефони менеджерів, email, адреса, месенджери.',
+}
 
 const managers = [
   { name: 'Іван', phone: '+380674600995' },

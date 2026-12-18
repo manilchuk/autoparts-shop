@@ -1,8 +1,18 @@
+import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { redirect, notFound } from 'next/navigation'
 import { getPayloadClient } from '@/lib/payload'
 import Link from 'next/link'
 import styles from './page.module.css'
+
+export const metadata: Metadata = {
+  title: 'Деталі замовлення',
+  description: 'Деталі вашого замовлення в АГРОТЕХСЕЙЛ ПЛЮС.',
+  robots: {
+    index: false,
+    follow: false,
+  },
+}
 
 export const dynamic = 'force-dynamic'
 
