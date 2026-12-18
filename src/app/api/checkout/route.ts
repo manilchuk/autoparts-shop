@@ -96,6 +96,85 @@ export async function POST(req: Request) {
       })
     }
 
+    // Відправляємо email покупцю
+    try {
+      const itemsHtml = items
+        .map(
+          (item: any) =>
+            `<tr>
+              <td style="padding: 8px; border-bottom: 1px solid #eee;">${item.product.name}</td>
+              <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: center;">${item.quantity}</td>
+              <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${item.product.price * item.quantity} ₴</td>
+            </tr>`,
+        )
+        .join('')
+
+      const emailHtml = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+        </head>
+        <body style="font-family: Arial, sans-serif; background-color: #f5f5f5; margin: 0; padding: 20px;">
+          <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden;">
+            <div style="background-color: #1b1e24; padding: 24px; text-align: center;">
+              <h1 style="color: #f58a1f; margin: 0; font-size: 24px;">АГРОТЕХСЕЙЛ ПЛЮС</h1>
+            </div>
+            <div style="padding: 24px;">
+              <h2 style="color: #333; margin-top: 0;">Дякуємо за замовлення!</h2>
+              <p style="color: #555;">Вітаємо, ${customerName}!</p>
+              <p style="color: #555;">Ваше замовлення <strong>№${orderNumber}</strong> успішно прийнято.</p>
+              
+              <h3 style="color: #333; margin-top: 24px;">Деталі замовлення:</h3>
+              <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+                <thead>
+                  <tr style="background-color: #f9f9f9;">
+                    <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">Товар</th>
+                    <th style="padding: 8px; text-align: center; border-bottom: 2px solid #ddd;">К-сть</th>
+                    <th style="padding: 8px; text-align: right; border-bottom: 2px solid #ddd;">Сума</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${itemsHtml}
+                </tbody>
+              </table>
+              
+              <p style="color: #333; font-size: 18px; font-weight: bold; text-align: right;">
+                Разом: ${total} ₴
+              </p>
+              
+              <div style="background-color: #f9f9f9; padding: 16px; border-radius: 8px; margin-top: 16px;">
+                <p style="color: #555; margin: 4px 0;"><strong>Доставка:</strong> ${shippingAddress}</p>
+                <p style="color: #555; margin: 4px 0;"><strong>Оплата:</strong> ${paymentMethod || 'Не вказано'}</p>
+                ${comment ? `<p style="color: #555; margin: 4px 0;"><strong>Коментар:</strong> ${comment}</p>` : ''}
+              </div>
+              
+              <p style="color: #555; margin-top: 24px;">
+                Наш менеджер зв'яжеться з вами найближчим часом для підтвердження замовлення.
+              </p>
+              
+              <p style="color: #888; font-size: 12px; margin-top: 24px;">
+                Якщо у вас виникли питання, зв'яжіться з нами за телефоном: +380 (67) 460-09-95
+              </p>
+            </div>
+            <div style="background-color: #1b1e24; padding: 16px; text-align: center;">
+              <p style="color: #888; font-size: 12px; margin: 0;">© ${new Date().getFullYear()} АГРОТЕХСЕЙЛ ПЛЮС. Всі права захищені.</p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `
+
+      await payload.sendEmail({
+        to: customerEmail,
+        subject: `Замовлення №${orderNumber} прийнято — АГРОТЕХСЕЙЛ ПЛЮС`,
+        html: emailHtml,
+      })
+    } catch (emailError) {
+      console.error('Failed to send order confirmation email:', emailError)
+      // Не блокуємо створення замовлення, якщо лист не відправився
+    }
+
     // Відправляємо сповіщення в Telegram
     const itemsList = items
       .map(
