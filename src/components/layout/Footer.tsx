@@ -100,7 +100,10 @@ export function Footer() {
 
       <div className="container">
         <p className={styles.copyright}>
-          &copy; {new Date().getFullYear()} АГРОТЕХСЕЙЛ ПЛЮС. Всі права захищені.
+          &copy; {new Date().getFullYear()} АГРОТЕХСЕЙЛ ПЛЮС. Всі права захищені.{' '}
+          <Link href="/privacy" className={styles.privacyLink}>
+            Політика конфіденційності
+          </Link>
         </p>
       </div>
     </footer>
