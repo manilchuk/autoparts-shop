@@ -349,6 +349,12 @@ export default async function CatalogSlugPage({
       ? product.description
       : extractTextFromRichText(product.description)
 
+  // Витягуємо назву бренду (якщо brand — об'єкт, беремо name)
+  const brandName =
+    product.brand && typeof product.brand === 'object' && 'name' in product.brand
+      ? product.brand.name
+      : null
+
   return (
     <div className={`container ${styles.product}`}>
       <Link href="/catalog" className={styles.backLink}>
@@ -364,6 +370,7 @@ export default async function CatalogSlugPage({
         </div>
 
         <div className={styles.info}>
+          {brandName && <span className={styles.brand}>{brandName}</span>}
           <h1 className={styles.title}>{product.name}</h1>
 
           <div className={styles.priceWrapper}>

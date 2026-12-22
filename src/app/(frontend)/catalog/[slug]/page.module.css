@@ -58,6 +58,16 @@
   flex-direction: column;
 }
 
+.brand {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-color);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  display: block;
+}
+
 .priceWrapper {
   display: flex;
   align-items: center;
