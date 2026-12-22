@@ -76,7 +76,7 @@ export const Products: CollectionConfig = {
     },
     {
       name: 'description',
-      type: 'richText',
+      type: 'textarea',
       label: 'Опис товару',
     },
     {
@@ -99,9 +99,18 @@ export const Products: CollectionConfig = {
       ],
     },
     {
+      name: 'imageUrl',
+      type: 'text',
+      label: 'URL зображення (для імпорту)',
+      admin: {
+        description:
+          'URL зображення, яке буде відображатися на сайті (якщо не завантажено через Media)',
+      },
+    },
+    {
       name: 'images',
       type: 'array',
-      label: 'Зображення',
+      label: 'Зображення (завантажені через Media)',
       fields: [
         {
           name: 'image',

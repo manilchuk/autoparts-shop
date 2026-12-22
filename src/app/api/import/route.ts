@@ -86,18 +86,12 @@ export async function POST(req: Request) {
         .split('/')
         .map((p) => p.trim())
         .filter(Boolean)
-
-      if (parts.length === 0) {
-        throw new Error('Порожній шлях категорії')
-      }
+      if (parts.length === 0) throw new Error('Порожній шлях категорії')
 
       let parentId: any = undefined
       let currentCategory: any = null
 
-      for (let i = 0; i < parts.length; i++) {
-        const part = parts[i]
-
-        // Шукаємо категорію з такою назвою та батьківською (якщо є)
+      for (const part of parts) {
         const where: any = { title: { equals: part } }
         if (parentId) {
           where.parent = { equals: parentId }
@@ -115,7 +109,6 @@ export async function POST(req: Request) {
           currentCategory = existing.docs[0]
           parentId = currentCategory.id
         } else {
-          // Створюємо нову категорію
           const slug = generateSlug(part)
           const newCategory = await payload.create({
             collection: 'categories',
@@ -134,12 +127,57 @@ export async function POST(req: Request) {
       return currentCategory
     }
 
+    // Функція для отримання або створення бренду
+    const getOrCreateBrand = async (brandName: string): Promise<any> => {
+      if (!brandName) return null
+
+      const existing = await payload.find({
+        collection: 'brands',
+        where: { name: { equals: brandName } },
+        limit: 1,
+      })
+
+      if (existing.docs.length > 0) {
+        return existing.docs[0].id
+      }
+
+      const slug = generateSlug(brandName)
+      const newBrand = await payload.create({
+        collection: 'brands',
+        data: {
+          name: brandName,
+          slug,
+        },
+        draft: false,
+      })
+      return newBrand.id
+    }
+
+    // Функція для парсингу характеристик
+    const parseSpecifications = (specString: string): Array<{ key: string; value: string }> => {
+      if (!specString) return []
+      return specString
+        .split(';')
+        .map((pair) => pair.trim())
+        .filter(Boolean)
+        .map((pair) => {
+          const [key, ...rest] = pair.split(':').map((s) => s.trim())
+          const value = rest.join(':').trim()
+          return key && value ? { key, value } : null
+        })
+        .filter(Boolean) as Array<{ key: string; value: string }>
+    }
+
     for (const row of data) {
       try {
         const sku = String(row['Артикул'] || row['sku'] || '').trim()
         const name = String(row['Назва'] || row['name'] || '').trim()
         const price = Number(row['Ціна'] || row['price'] || 0)
         const categoryPath = String(row['Категорія'] || row['category'] || '').trim()
+        const brandName = String(row['Бренд'] || row['brand'] || '').trim()
+        const description = String(row['Опис'] || row['description'] || '').trim()
+        const imageUrl = String(row['Фото'] || row['imageUrl'] || '').trim()
+        const specsString = String(row['Характеристики'] || row['specifications'] || '').trim()
 
         if (!sku || !name) {
           errors.push(`Рядок з SKU "${sku || 'невідомий'}" пропущено: відсутня назва або артикул.`)
@@ -161,7 +199,7 @@ export async function POST(req: Request) {
 
         const slug = `${sku.toLowerCase()}-${nameWords}`.replace(/-+/g, '-').replace(/^-|-$/g, '')
 
-        // Отримуємо або створюємо категорію за шляхом
+        // Отримуємо або створюємо категорію
         let categoryId: any
         try {
           const category = await getOrCreateCategory(categoryPath)
@@ -172,6 +210,15 @@ export async function POST(req: Request) {
           )
           continue
         }
+
+        // Отримуємо або створюємо бренд
+        let brandId: any = null
+        if (brandName) {
+          brandId = await getOrCreateBrand(brandName)
+        }
+
+        // Парсимо характеристики
+        const specifications = parseSpecifications(specsString)
 
         // Шукаємо існуючий товар за SKU
         const existing = await payload.find({
@@ -188,6 +235,11 @@ export async function POST(req: Request) {
           category: categoryId,
           isPublished: true,
         }
+
+        if (brandId) productData.brand = brandId
+        if (description) productData.description = description
+        if (imageUrl) productData.imageUrl = imageUrl
+        if (specifications.length > 0) productData.specifications = specifications
 
         if (existing.docs.length > 0) {
           await payload.update({

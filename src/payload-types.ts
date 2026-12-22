@@ -239,21 +239,7 @@ export interface Product {
   price: number;
   oldPrice?: number | null;
   stockQuantity: number;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  description?: string | null;
   specifications?:
     | {
         key: string;
@@ -261,6 +247,10 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  /**
+   * URL зображення, яке буде відображатися на сайті (якщо не завантажено через Media)
+   */
+  imageUrl?: string | null;
   images?:
     | {
         image: number | Media;
@@ -507,6 +497,7 @@ export interface ProductsSelect<T extends boolean = true> {
         value?: T;
         id?: T;
       };
+  imageUrl?: T;
   images?:
     | T
     | {

@@ -48,10 +48,10 @@ export async function generateMetadata({
     }
   }
 
-  // Витягуємо зображення товару
+  // Витягуємо зображення товару (з images або imageUrl)
   const mainImage = product.images?.[0]?.image
-  const imageUrl =
-    typeof mainImage === 'object' && mainImage?.url ? mainImage.url : '/images/OG-image.webp'
+  const imageFromMedia = typeof mainImage === 'object' && mainImage?.url ? mainImage.url : null
+  const imageUrl = imageFromMedia || product.imageUrl || '/images/OG-image.webp'
 
   const descriptionText = product.name
     ? `${product.name} — купити в АГРОТЕХСЕЙЛ ПЛЮС. Ціна ${product.price} ₴. Доставка по Україні.`
@@ -85,7 +85,7 @@ export async function generateMetadata({
   }
 }
 
-// Функція для витягування тексту з Rich Text (Lexical)
+// Функція для витягування тексту з Rich Text (Lexical) — залишаємо на випадок, якщо description стане Rich Text
 const extractTextFromRichText = (richText: any): string => {
   if (!richText || !richText.root || !richText.root.children) {
     return ''
@@ -338,11 +338,16 @@ export default async function CatalogSlugPage({
     notFound()
   }
 
+  // Витягуємо зображення: спочатку з images (Media), потім imageUrl
   const mainImage = product.images?.[0]?.image
-  const imageUrl = typeof mainImage === 'object' && mainImage?.url ? mainImage.url : null
+  const imageFromMedia = typeof mainImage === 'object' && mainImage?.url ? mainImage.url : null
+  const imageUrl = imageFromMedia || product.imageUrl || null
 
-  // Витягуємо текст з опису
-  const descriptionText = extractTextFromRichText(product.description)
+  // Витягуємо текст з опису (якщо це Rich Text) або використовуємо як текст (якщо textarea)
+  const descriptionText =
+    typeof product.description === 'string'
+      ? product.description
+      : extractTextFromRichText(product.description)
 
   return (
     <div className={`container ${styles.product}`}>
