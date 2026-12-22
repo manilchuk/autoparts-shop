@@ -234,6 +234,12 @@ export async function POST(req: Request) {
           stockQuantity: Number(row['Залишок'] || row['stock'] || 0),
           category: categoryId,
           isPublished: true,
+          meta: {
+            title: name,
+            description: description
+              ? description.slice(0, 160)
+              : `${name} — купити в АГРОТЕХСЕЙЛ ПЛЮС. Ціна ${price} ₴. Доставка по Україні.`,
+          },
         }
 
         if (brandId) productData.brand = brandId

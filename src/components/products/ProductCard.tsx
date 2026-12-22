@@ -7,9 +7,10 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  // Отримуємо URL головного зображення (першого в масиві)
+  // Спочатку беремо зображення з images (Media), потім з imageUrl
   const mainImage = product.images?.[0]?.image
-  const imageUrl = typeof mainImage === 'object' && mainImage?.url ? mainImage.url : null
+  const imageFromMedia = typeof mainImage === 'object' && mainImage?.url ? mainImage.url : null
+  const imageUrl = imageFromMedia || product.imageUrl || null
   const imageAlt = typeof mainImage === 'object' && mainImage?.alt ? mainImage.alt : product.name
 
   return (
