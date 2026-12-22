@@ -19,20 +19,40 @@ export async function GET(req: Request) {
     const productsData = await payload.find({
       collection: 'products',
       limit: 10000,
-      depth: 1, // Важливо: щоб підтягнути назву категорії, а не тільки ID
+      depth: 2, // Щоб підтягнути category та brand (об'єкти, а не ID)
     })
 
     const products = productsData.docs
 
     const excelData = products.map((product) => {
-      const categoryName = typeof product.category === 'object' ? product.category?.title : ''
+      const categoryName =
+        typeof product.category === 'object' && product.category?.title
+          ? product.category.title
+          : ''
+      const brandName =
+        typeof product.brand === 'object' && product.brand?.name ? product.brand.name : ''
+
+      // Формуємо рядок характеристик: "ключ: значення; ключ: значення"
+      const specsString = (product.specifications || [])
+        .map((spec: any) => `${spec.key}: ${spec.value}`)
+        .join('; ')
+
+      // Беремо URL зображення (з images або imageUrl)
+      const mainImage = product.images?.[0]?.image
+      const imageFromMedia = typeof mainImage === 'object' && mainImage?.url ? mainImage.url : null
+      const imageUrl = imageFromMedia || product.imageUrl || ''
+
       return {
         Артикул: product.sku,
         Назва: product.name,
         Ціна: product.price,
         Залишок: product.stockQuantity,
-        Категорія: categoryName || '',
+        Категорія: categoryName,
+        Бренд: brandName,
         Опубліковано: product.isPublished ? 'TRUE' : 'FALSE',
+        Опис: product.description || '',
+        Фото: imageUrl,
+        Характеристики: specsString,
       }
     })
 
