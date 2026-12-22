@@ -3,6 +3,32 @@ import { headers } from 'next/headers'
 import { getPayloadClient } from '@/lib/payload'
 import * as xlsx from 'xlsx'
 
+// Функція для побудови повного шляху категорії
+const buildCategoryPath = async (payload: any, categoryId: number): Promise<string> => {
+  const parts: string[] = []
+  let currentId = categoryId
+
+  while (currentId) {
+    const category = await payload.findByID({
+      collection: 'categories',
+      id: currentId,
+      depth: 0,
+    })
+
+    if (!category) break
+
+    parts.unshift(category.title)
+
+    if (category.parent) {
+      currentId = typeof category.parent === 'object' ? category.parent.id : category.parent
+    } else {
+      break
+    }
+  }
+
+  return parts.join(' / ')
+}
+
 export async function GET(req: Request) {
   try {
     const payload = await getPayloadClient()
@@ -19,42 +45,46 @@ export async function GET(req: Request) {
     const productsData = await payload.find({
       collection: 'products',
       limit: 10000,
-      depth: 2, // Щоб підтягнути category та brand (об'єкти, а не ID)
+      depth: 2,
     })
 
     const products = productsData.docs
 
-    const excelData = products.map((product) => {
-      const categoryName =
-        typeof product.category === 'object' && product.category?.title
-          ? product.category.title
-          : ''
-      const brandName =
-        typeof product.brand === 'object' && product.brand?.name ? product.brand.name : ''
+    const excelData = await Promise.all(
+      products.map(async (product) => {
+        const categoryId =
+          typeof product.category === 'object' ? product.category?.id : product.category
+        const categoryPath = categoryId ? await buildCategoryPath(payload, categoryId) : ''
 
-      // Формуємо рядок характеристик: "ключ: значення; ключ: значення"
-      const specsString = (product.specifications || [])
-        .map((spec: any) => `${spec.key}: ${spec.value}`)
-        .join('; ')
+        const brandName =
+          typeof product.brand === 'object' && product.brand?.name ? product.brand.name : ''
 
-      // Беремо URL зображення (з images або imageUrl)
-      const mainImage = product.images?.[0]?.image
-      const imageFromMedia = typeof mainImage === 'object' && mainImage?.url ? mainImage.url : null
-      const imageUrl = imageFromMedia || product.imageUrl || ''
+        const specsString = (product.specifications || [])
+          .map((spec: any) => `${spec.key}: ${spec.value}`)
+          .join('; ')
 
-      return {
-        Артикул: product.sku,
-        Назва: product.name,
-        Ціна: product.price,
-        Залишок: product.stockQuantity,
-        Категорія: categoryName,
-        Бренд: brandName,
-        Опубліковано: product.isPublished ? 'TRUE' : 'FALSE',
-        Опис: product.description || '',
-        Фото: imageUrl,
-        Характеристики: specsString,
-      }
-    })
+        const mainImage = product.images?.[0]?.image
+        const imageFromMedia =
+          typeof mainImage === 'object' && mainImage?.url ? mainImage.url : null
+        const imageUrl = imageFromMedia || product.imageUrl || ''
+
+        // Опис — тепер textarea (string)
+        const descriptionText = typeof product.description === 'string' ? product.description : ''
+
+        return {
+          Артикул: product.sku,
+          Назва: product.name,
+          Ціна: product.price,
+          Залишок: product.stockQuantity,
+          Категорія: categoryPath,
+          Бренд: brandName,
+          Опубліковано: product.isPublished ? 'TRUE' : 'FALSE',
+          Опис: descriptionText,
+          Фото: imageUrl,
+          Характеристики: specsString,
+        }
+      }),
+    )
 
     const worksheet = xlsx.utils.json_to_sheet(excelData)
     const workbook = xlsx.utils.book_new()
