@@ -13,6 +13,12 @@ export function ProductCard({ product }: ProductCardProps) {
   const imageUrl = imageFromMedia || product.imageUrl || null
   const imageAlt = typeof mainImage === 'object' && mainImage?.alt ? mainImage.alt : product.name
 
+  // Витягуємо назву бренду (якщо brand — об'єкт, беремо name; якщо число — не показуємо)
+  const brandName =
+    product.brand && typeof product.brand === 'object' && 'name' in product.brand
+      ? product.brand.name
+      : null
+
   return (
     <Link href={`/catalog/${product.slug}`} className={styles.card}>
       <div className={styles.imageWrapper}>
@@ -24,6 +30,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </div>
 
       <div className={styles.content}>
+        {brandName && <span className={styles.brand}>{brandName}</span>}
         <h3 className={styles.title}>{product.name}</h3>
 
         <div className={styles.priceWrapper}>

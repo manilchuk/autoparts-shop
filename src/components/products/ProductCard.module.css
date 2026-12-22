@@ -43,6 +43,16 @@
   flex-grow: 1;
 }
 
+.brand {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-color);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+  display: block;
+}
+
 .title {
   font-size: 14px;
   font-weight: 500;
