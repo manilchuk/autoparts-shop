@@ -1,0 +1,114 @@
+.warranty {
+  padding: 32px 16px 64px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.title {
+  padding-left: 14px;
+  border-left: 7px solid var(--accent-color);
+  font-size: 26px;
+  line-height: 1.2;
+  margin-bottom: 24px;
+}
+
+.lead {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin-bottom: 32px;
+}
+
+.section {
+  margin-bottom: 32px;
+}
+
+.subtitle {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text-primary);
+}
+
+.section p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.list {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 12px;
+}
+
+.list li {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  padding: 6px 0 6px 20px;
+  position: relative;
+}
+
+.list li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--accent-color);
+  font-weight: 700;
+}
+
+.numberedList {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 12px;
+  counter-reset: item;
+}
+
+.numberedList li {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  padding: 6px 0 6px 28px;
+  position: relative;
+  counter-increment: item;
+}
+
+.numberedList li::before {
+  content: counter(item) '.';
+  position: absolute;
+  left: 0;
+  color: var(--accent-color);
+  font-weight: 700;
+}
+
+.note {
+  font-size: 14px;
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+
+.link {
+  color: var(--accent-color);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link:hover {
+  color: var(--accent-hover);
+}
+
+@media (min-width: 768px) {
+  .warranty {
+    padding: 48px 24px 80px;
+  }
+
+  .title {
+    font-size: 32px;
+  }
+
+  .subtitle {
+    font-size: 22px;
+  }
+}

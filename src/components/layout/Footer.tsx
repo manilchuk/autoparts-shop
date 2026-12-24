@@ -101,6 +101,10 @@ export function Footer() {
       <div className="container">
         <p className={styles.copyright}>
           &copy; {new Date().getFullYear()} АГРОТЕХСЕЙЛ ПЛЮС. Всі права захищені.{' '}
+          <Link href="/warranty" className={styles.privacyLink}>
+            Гарантія та повернення
+          </Link>
+          {' · '}
           <Link href="/privacy" className={styles.privacyLink}>
             Політика конфіденційності
           </Link>
