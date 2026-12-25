@@ -1,28 +1,19 @@
 import Link from 'next/link'
 import { getPayloadClient } from '@/lib/payload'
 import { ProductCard } from '@/components/products/ProductCard'
-import type { Metadata } from 'next'
+import { Pagination } from '@/components/ui/Pagination'
 import styles from './page.module.css'
-
-export const metadata: Metadata = {
-  title: 'Каталог товарів',
-  description:
-    'Каталог запчастин та шин для сільгосптехніки та вантажівок. Широкий асортимент, доступні ціни.',
-  openGraph: {
-    title: 'Каталог товарів | АГРОТЕХСЕЙЛ ПЛЮС',
-    description: 'Каталог запчастин та шин для сільгосптехніки та вантажівок.',
-  },
-}
 
 export const dynamic = 'force-dynamic'
 
 export default async function CatalogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ search?: string }>
+  searchParams: Promise<{ search?: string; page?: string }>
 }) {
   const params = await searchParams
   const searchQuery = params.search?.trim() || ''
+  const currentPage = Number(params.page) || 1
 
   const payload = await getPayloadClient()
 
@@ -39,8 +30,11 @@ export default async function CatalogPage({
         ],
       },
       limit: 50,
+      page: currentPage,
       sort: '-createdAt',
     })
+
+    const totalPages = productsData.totalPages || 1
 
     return (
       <div className={`container ${styles.catalog}`}>
@@ -61,17 +55,25 @@ export default async function CatalogPage({
 
         <p className={styles.searchInfo}>
           Результати пошуку за запитом: <strong>{searchQuery}</strong> (знайдено{' '}
-          {productsData.docs.length})
+          {productsData.totalDocs})
         </p>
 
         {productsData.docs.length === 0 ? (
           <p className={styles.empty}>За вашим запитом нічого не знайдено.</p>
         ) : (
-          <div className={styles.productsGrid}>
-            {productsData.docs.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <>
+            <div className={styles.productsGrid}>
+              {productsData.docs.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              basePath="/catalog"
+              searchParams={{ search: searchQuery }}
+            />
+          </>
         )}
       </div>
     )

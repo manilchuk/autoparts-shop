@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ProductCard } from '@/components/products/ProductCard'
 import { AddToCartButton } from '@/components/products/AddToCartButton'
+import { Pagination } from '@/components/ui/Pagination'
 import type { Metadata } from 'next'
 import styles from './page.module.css'
 
@@ -14,7 +15,6 @@ export async function generateMetadata({
   const { slug } = await params
   const payload = await getPayloadClient()
 
-  // Спочатку шукаємо категорію
   const categoryData = await payload.find({
     collection: 'categories',
     where: { slug: { equals: slug } },
@@ -32,7 +32,6 @@ export async function generateMetadata({
     }
   }
 
-  // Якщо категорії немає — шукаємо товар
   const productsData = await payload.find({
     collection: 'products',
     where: { slug: { equals: slug }, isPublished: { equals: true } },
@@ -48,7 +47,6 @@ export async function generateMetadata({
     }
   }
 
-  // Витягуємо зображення товару (з images або imageUrl)
   const mainImage = product.images?.[0]?.image
   const imageFromMedia = typeof mainImage === 'object' && mainImage?.url ? mainImage.url : null
   const imageUrl = imageFromMedia || product.imageUrl || '/images/OG-image.webp'
@@ -85,7 +83,6 @@ export async function generateMetadata({
   }
 }
 
-// Функція для витягування тексту з Rich Text (Lexical) — залишаємо на випадок, якщо description стане Rich Text
 const extractTextFromRichText = (richText: any): string => {
   if (!richText || !richText.root || !richText.root.children) {
     return ''
@@ -125,6 +122,7 @@ export default async function CatalogSlugPage({
     minPrice?: string
     maxPrice?: string
     sort?: string
+    page?: string
   }>
 }) {
   const { slug } = await params
@@ -213,10 +211,13 @@ export default async function CatalogSlugPage({
     else if (sp.sort === 'name_asc') sort = 'name'
     else if (sp.sort === 'name_desc') sort = '-name'
 
+    const currentPage = Number(sp.page) || 1
+
     const productsData = await payload.find({
       collection: 'products',
       where: { and: whereConditions },
       limit: 50,
+      page: currentPage,
       sort,
     })
 
@@ -226,6 +227,17 @@ export default async function CatalogSlugPage({
       sort: 'name',
     })
     const brands = brandsData.docs
+
+    const totalPages = productsData.totalPages || 1
+
+    // Формуємо searchParams для пагінації (зберігаємо фільтри)
+    const paginationParams = {
+      brand: sp.brand,
+      inStock: sp.inStock,
+      minPrice: sp.minPrice,
+      maxPrice: sp.maxPrice,
+      sort: sp.sort,
+    }
 
     return (
       <div className={`container ${styles.product}`}>
@@ -309,11 +321,19 @@ export default async function CatalogSlugPage({
             {productsData.docs.length === 0 ? (
               <p className={styles.empty}>У цій категорії поки що немає товарів.</p>
             ) : (
-              <div className={styles.productsGrid}>
-                {productsData.docs.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
+              <>
+                <div className={styles.productsGrid}>
+                  {productsData.docs.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  basePath={`/catalog/${category.slug}`}
+                  searchParams={paginationParams}
+                />
+              </>
             )}
           </div>
         </div>
@@ -338,18 +358,15 @@ export default async function CatalogSlugPage({
     notFound()
   }
 
-  // Витягуємо зображення: спочатку з images (Media), потім imageUrl
   const mainImage = product.images?.[0]?.image
   const imageFromMedia = typeof mainImage === 'object' && mainImage?.url ? mainImage.url : null
   const imageUrl = imageFromMedia || product.imageUrl || null
 
-  // Витягуємо текст з опису (якщо це Rich Text) або використовуємо як текст (якщо textarea)
   const descriptionText =
     typeof product.description === 'string'
       ? product.description
       : extractTextFromRichText(product.description)
 
-  // Витягуємо назву бренду (якщо brand — об'єкт, беремо name)
   const brandName =
     product.brand && typeof product.brand === 'object' && 'name' in product.brand
       ? product.brand.name
