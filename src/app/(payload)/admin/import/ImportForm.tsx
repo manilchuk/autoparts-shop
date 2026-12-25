@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import * as XLSX from 'xlsx'
 
-const CHUNK_SIZE = 100 // кількість рядків у кожній частині
+const CHUNK_SIZE = 50 // кількість рядків у кожній частині
 
 export function ImportForm() {
   const [isLoading, setIsLoading] = useState(false)
