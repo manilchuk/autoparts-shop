@@ -247,6 +247,37 @@ export async function POST(req: Request) {
         if (imageUrl) productData.imageUrl = imageUrl
         if (specifications.length > 0) productData.specifications = specifications
 
+        // Мапимо характеристики на окремі поля для фільтрації
+        const specMap: Record<string, string> = {}
+        specifications.forEach((spec) => {
+          specMap[spec.key.toLowerCase()] = spec.value
+        })
+
+        if (specMap['ширина профілю']) {
+          const widthValue = specMap['ширина профілю'].replace(/[^0-9.]/g, '')
+          if (widthValue) {
+            productData.width = Number(widthValue)
+          }
+        }
+        if (specMap['висота профілю']) {
+          const heightValue = specMap['висота профілю'].replace(/[^0-9.]/g, '')
+          if (heightValue) {
+            productData.height = Number(heightValue)
+          }
+        }
+        if (specMap['діаметр']) {
+          const diameterValue = specMap['діаметр'].replace(/[^0-9.]/g, '')
+          if (diameterValue) {
+            productData.diameter = Number(diameterValue)
+          }
+        }
+        if (specMap['сезон']) {
+          const seasonValue = specMap['сезон'].toLowerCase()
+          if (seasonValue.includes('літ')) productData.season = 'літня'
+          else if (seasonValue.includes('зим')) productData.season = 'зимова'
+          else if (seasonValue.includes('всесезон')) productData.season = 'всесезонна'
+        }
+
         if (existing.docs.length > 0) {
           await payload.update({
             collection: 'products',

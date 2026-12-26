@@ -248,6 +248,22 @@ export interface Product {
       }[]
     | null;
   /**
+   * Для фільтрації (наприклад, 205)
+   */
+  width?: number | null;
+  /**
+   * Для фільтрації (наприклад, 55)
+   */
+  height?: number | null;
+  /**
+   * Для фільтрації (наприклад, 16)
+   */
+  diameter?: number | null;
+  /**
+   * Для фільтрації
+   */
+  season?: ('літня' | 'зимова' | 'всесезонна') | null;
+  /**
    * URL зображення, яке буде відображатися на сайті (якщо не завантажено через Media)
    */
   imageUrl?: string | null;
@@ -497,6 +513,10 @@ export interface ProductsSelect<T extends boolean = true> {
         value?: T;
         id?: T;
       };
+  width?: T;
+  height?: T;
+  diameter?: T;
+  season?: T;
   imageUrl?: T;
   images?:
     | T

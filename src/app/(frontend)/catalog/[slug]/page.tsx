@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ProductCard } from '@/components/products/ProductCard'
 import { AddToCartButton } from '@/components/products/AddToCartButton'
 import { Pagination } from '@/components/ui/Pagination'
+import { TireFilter } from '@/components/products/TireFilter'
 import type { Metadata } from 'next'
 import styles from './page.module.css'
 
@@ -123,6 +124,10 @@ export default async function CatalogSlugPage({
     maxPrice?: string
     sort?: string
     page?: string
+    width?: string
+    height?: string
+    diameter?: string
+    season?: string
   }>
 }) {
   const { slug } = await params
@@ -184,25 +189,56 @@ export default async function CatalogSlugPage({
       { isPublished: { equals: true } },
     ]
 
-    if (sp.brand) {
-      const brandIds = sp.brand
-        .split(',')
-        .map((id) => Number(id))
-        .filter((id) => !isNaN(id))
-      if (brandIds.length > 0) {
-        whereConditions.push({ brand: { in: brandIds } })
+    // Перевіряємо, чи це категорія "Легкові шини"
+    const isTireCategory = category.slug === 'lehkovi-shyny' || category.title === 'Легкові шини'
+
+    const currentPage = Number(sp.page) || 1
+
+    if (isTireCategory) {
+      // Індивідуальний фільтр для "Легкових шин"
+      if (sp.width) {
+        whereConditions.push({ width: { equals: Number(sp.width) } })
       }
-    }
+      if (sp.height) {
+        whereConditions.push({ height: { equals: Number(sp.height) } })
+      }
+      if (sp.diameter) {
+        whereConditions.push({ diameter: { equals: Number(sp.diameter) } })
+      }
+      if (sp.season) {
+        whereConditions.push({ season: { equals: sp.season } })
+      }
+      if (sp.brand) {
+        const brandIds = sp.brand
+          .split(',')
+          .map((id) => Number(id))
+          .filter((id) => !isNaN(id))
+        if (brandIds.length > 0) {
+          whereConditions.push({ brand: { in: brandIds } })
+        }
+      }
+    } else {
+      // Загальний фільтр для інших категорій
+      if (sp.brand) {
+        const brandIds = sp.brand
+          .split(',')
+          .map((id) => Number(id))
+          .filter((id) => !isNaN(id))
+        if (brandIds.length > 0) {
+          whereConditions.push({ brand: { in: brandIds } })
+        }
+      }
 
-    if (sp.inStock === 'true') {
-      whereConditions.push({ stockQuantity: { greater_than: 0 } })
-    }
+      if (sp.inStock === 'true') {
+        whereConditions.push({ stockQuantity: { greater_than: 0 } })
+      }
 
-    if (sp.minPrice) {
-      whereConditions.push({ price: { greater_than_equal: Number(sp.minPrice) } })
-    }
-    if (sp.maxPrice) {
-      whereConditions.push({ price: { less_than_equal: Number(sp.maxPrice) } })
+      if (sp.minPrice) {
+        whereConditions.push({ price: { greater_than_equal: Number(sp.minPrice) } })
+      }
+      if (sp.maxPrice) {
+        whereConditions.push({ price: { less_than_equal: Number(sp.maxPrice) } })
+      }
     }
 
     let sort = '-createdAt'
@@ -210,8 +246,6 @@ export default async function CatalogSlugPage({
     else if (sp.sort === 'price_desc') sort = '-price'
     else if (sp.sort === 'name_asc') sort = 'name'
     else if (sp.sort === 'name_desc') sort = '-name'
-
-    const currentPage = Number(sp.page) || 1
 
     const productsData = await payload.find({
       collection: 'products',
@@ -230,13 +264,42 @@ export default async function CatalogSlugPage({
 
     const totalPages = productsData.totalPages || 1
 
-    // Формуємо searchParams для пагінації (зберігаємо фільтри)
+    // Для TireFilter — отримуємо унікальні значення з усіх товарів категорії
+    let widths: number[] = []
+    let heights: number[] = []
+    let diameters: number[] = []
+    let seasons: string[] = []
+
+    if (isTireCategory) {
+      const allProducts = await payload.find({
+        collection: 'products',
+        where: { category: { equals: category.id }, isPublished: { equals: true } },
+        limit: 10000,
+        depth: 0,
+      })
+
+      widths = [
+        ...new Set(allProducts.docs.map((p: any) => p.width).filter(Boolean) as number[]),
+      ].sort((a, b) => a - b)
+      heights = [
+        ...new Set(allProducts.docs.map((p: any) => p.height).filter(Boolean) as number[]),
+      ].sort((a, b) => a - b)
+      diameters = [
+        ...new Set(allProducts.docs.map((p: any) => p.diameter).filter(Boolean) as number[]),
+      ].sort((a, b) => a - b)
+      seasons = [...new Set(allProducts.docs.map((p: any) => p.season).filter(Boolean) as string[])]
+    }
+
     const paginationParams = {
       brand: sp.brand,
       inStock: sp.inStock,
       minPrice: sp.minPrice,
       maxPrice: sp.maxPrice,
       sort: sp.sort,
+      width: sp.width,
+      height: sp.height,
+      diameter: sp.diameter,
+      season: sp.season,
     }
 
     return (
@@ -246,77 +309,117 @@ export default async function CatalogSlugPage({
         </Link>
         <h1 className={styles.title}>{category.title}</h1>
 
-        <div className={styles.filtersAndProducts}>
-          <aside className={styles.filters}>
-            <h3>Фільтри</h3>
+        {isTireCategory ? (
+          <TireFilter
+            widths={widths}
+            heights={heights}
+            diameters={diameters}
+            seasons={seasons}
+            brands={brands.map((b) => ({ id: b.id, name: b.name }))}
+            selected={{
+              width: sp.width,
+              height: sp.height,
+              diameter: sp.diameter,
+              season: sp.season,
+              brand: sp.brand,
+            }}
+            basePath={`/catalog/${category.slug}`}
+          />
+        ) : (
+          <div className={styles.filtersAndProducts}>
+            <aside className={styles.filters}>
+              <h3>Фільтри</h3>
 
-            <form method="get" action={`/catalog/${category.slug}`}>
-              <div className={styles.filterGroup}>
-                <h4>Бренд</h4>
-                {brands.map((brand) => (
-                  <label key={brand.id} className={styles.filterCheckbox}>
+              <form method="get" action={`/catalog/${category.slug}`}>
+                <div className={styles.filterGroup}>
+                  <h4>Бренд</h4>
+                  {brands.map((brand) => (
+                    <label key={brand.id} className={styles.filterCheckbox}>
+                      <input
+                        type="checkbox"
+                        name="brand"
+                        value={brand.id}
+                        defaultChecked={sp.brand?.split(',').includes(String(brand.id))}
+                      />
+                      <span>{brand.name}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <div className={styles.filterGroup}>
+                  <h4>Наявність</h4>
+                  <label className={styles.filterCheckbox}>
                     <input
                       type="checkbox"
-                      name="brand"
-                      value={brand.id}
-                      defaultChecked={sp.brand?.split(',').includes(String(brand.id))}
+                      name="inStock"
+                      value="true"
+                      defaultChecked={sp.inStock === 'true'}
                     />
-                    <span>{brand.name}</span>
+                    <span>Тільки в наявності</span>
                   </label>
-                ))}
-              </div>
-
-              <div className={styles.filterGroup}>
-                <h4>Наявність</h4>
-                <label className={styles.filterCheckbox}>
-                  <input
-                    type="checkbox"
-                    name="inStock"
-                    value="true"
-                    defaultChecked={sp.inStock === 'true'}
-                  />
-                  <span>Тільки в наявності</span>
-                </label>
-              </div>
-
-              <div className={styles.filterGroup}>
-                <h4>Ціна, ₴</h4>
-                <div className={styles.priceInputs}>
-                  <input
-                    type="number"
-                    name="minPrice"
-                    placeholder="Від"
-                    defaultValue={sp.minPrice}
-                  />
-                  <input
-                    type="number"
-                    name="maxPrice"
-                    placeholder="До"
-                    defaultValue={sp.maxPrice}
-                  />
                 </div>
-              </div>
 
-              <div className={styles.filterGroup}>
-                <h4>Сортування</h4>
-                <select name="sort" defaultValue={sp.sort || ''}>
-                  <option value="">За замовчуванням</option>
-                  <option value="price_asc">Ціна: за зростанням</option>
-                  <option value="price_desc">Ціна: за спаданням</option>
-                  <option value="name_asc">Назва: А-Я</option>
-                  <option value="name_desc">Назва: Я-А</option>
-                </select>
-              </div>
+                <div className={styles.filterGroup}>
+                  <h4>Ціна, ₴</h4>
+                  <div className={styles.priceInputs}>
+                    <input
+                      type="number"
+                      name="minPrice"
+                      placeholder="Від"
+                      defaultValue={sp.minPrice}
+                    />
+                    <input
+                      type="number"
+                      name="maxPrice"
+                      placeholder="До"
+                      defaultValue={sp.maxPrice}
+                    />
+                  </div>
+                </div>
 
-              <button type="submit" className={styles.filterApplyBtn}>
-                Застосувати
-              </button>
-              <Link href={`/catalog/${category.slug}`} className={styles.filterResetBtn}>
-                Скинути
-              </Link>
-            </form>
-          </aside>
+                <div className={styles.filterGroup}>
+                  <h4>Сортування</h4>
+                  <select name="sort" defaultValue={sp.sort || ''}>
+                    <option value="">За замовчуванням</option>
+                    <option value="price_asc">Ціна: за зростанням</option>
+                    <option value="price_desc">Ціна: за спаданням</option>
+                    <option value="name_asc">Назва: А-Я</option>
+                    <option value="name_desc">Назва: Я-А</option>
+                  </select>
+                </div>
 
+                <button type="submit" className={styles.filterApplyBtn}>
+                  Застосувати
+                </button>
+                <Link href={`/catalog/${category.slug}`} className={styles.filterResetBtn}>
+                  Скинути
+                </Link>
+              </form>
+            </aside>
+
+            <div className={styles.productsList}>
+              {productsData.docs.length === 0 ? (
+                <p className={styles.empty}>У цій категорії поки що немає товарів.</p>
+              ) : (
+                <>
+                  <div className={styles.productsGrid}>
+                    {productsData.docs.map((product) => (
+                      <ProductCard key={product.id} product={product} />
+                    ))}
+                  </div>
+                  <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    basePath={`/catalog/${category.slug}`}
+                    searchParams={paginationParams}
+                  />
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {isTireCategory && (
           <div className={styles.productsList}>
             {productsData.docs.length === 0 ? (
               <p className={styles.empty}>У цій категорії поки що немає товарів.</p>
@@ -336,7 +439,7 @@ export default async function CatalogSlugPage({
               </>
             )}
           </div>
-        </div>
+        )}
       </div>
     )
   }

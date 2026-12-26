@@ -99,6 +99,43 @@ export const Products: CollectionConfig = {
       ],
     },
     {
+      name: 'width',
+      type: 'number',
+      label: 'Ширина профілю',
+      admin: {
+        description: 'Для фільтрації (наприклад, 205)',
+      },
+    },
+    {
+      name: 'height',
+      type: 'number',
+      label: 'Висота профілю',
+      admin: {
+        description: 'Для фільтрації (наприклад, 55)',
+      },
+    },
+    {
+      name: 'diameter',
+      type: 'number',
+      label: 'Діаметр',
+      admin: {
+        description: 'Для фільтрації (наприклад, 16)',
+      },
+    },
+    {
+      name: 'season',
+      type: 'select',
+      label: 'Сезон',
+      options: [
+        { label: 'Літня', value: 'літня' },
+        { label: 'Зимова', value: 'зимова' },
+        { label: 'Всесезонна', value: 'всесезонна' },
+      ],
+      admin: {
+        description: 'Для фільтрації',
+      },
+    },
+    {
       name: 'imageUrl',
       type: 'text',
       label: 'URL зображення (для імпорту)',
