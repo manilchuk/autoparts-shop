@@ -255,29 +255,32 @@ export default async function CatalogSlugPage({
       sort,
     })
 
-    const brandsData = await payload.find({
-      collection: 'brands',
-      limit: 100,
-      sort: 'name',
-    })
-    const brands = brandsData.docs
-
     const totalPages = productsData.totalPages || 1
 
-    // Для TireFilter — отримуємо унікальні значення з усіх товарів категорії
+    // Отримуємо всі товари категорії (для формування фільтрів)
+    const allProducts = await payload.find({
+      collection: 'products',
+      where: { category: { equals: category.id }, isPublished: { equals: true } },
+      limit: 25000,
+      depth: 1, // щоб підтягнути brand як об'єкт
+    })
+
+    // Унікальні бренди з товарів категорії (для всіх категорій)
+    const brandMap = new Map<number, { id: number; name: string }>()
+    allProducts.docs.forEach((p: any) => {
+      if (p.brand && typeof p.brand === 'object' && p.brand.id && p.brand.name) {
+        brandMap.set(p.brand.id, { id: p.brand.id, name: p.brand.name })
+      }
+    })
+    const brands = Array.from(brandMap.values()).sort((a, b) => a.name.localeCompare(b.name))
+
+    // Для TireFilter — унікальні значення характеристик
     let widths: number[] = []
     let heights: number[] = []
     let diameters: number[] = []
     let seasons: string[] = []
 
     if (isTireCategory) {
-      const allProducts = await payload.find({
-        collection: 'products',
-        where: { category: { equals: category.id }, isPublished: { equals: true } },
-        limit: 10000,
-        depth: 0,
-      })
-
       widths = [
         ...new Set(allProducts.docs.map((p: any) => p.width).filter(Boolean) as number[]),
       ].sort((a, b) => a - b)
@@ -315,7 +318,7 @@ export default async function CatalogSlugPage({
             heights={heights}
             diameters={diameters}
             seasons={seasons}
-            brands={brands.map((b) => ({ id: b.id, name: b.name }))}
+            brands={brands}
             selected={{
               width: sp.width,
               height: sp.height,
