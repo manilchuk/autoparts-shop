@@ -189,13 +189,15 @@ export default async function CatalogSlugPage({
       { isPublished: { equals: true } },
     ]
 
-    // Перевіряємо, чи це категорія "Легкові шини"
+    // Перевіряємо тип категорії
     const isTireCategory = category.slug === 'lehkovi-shyny' || category.title === 'Легкові шини'
+    const isIndustrialTireCategory =
+      category.slug === 'industrialni-shyny' || category.title === 'Індустріальні шини'
 
     const currentPage = Number(sp.page) || 1
 
-    if (isTireCategory) {
-      // Індивідуальний фільтр для "Легкових шин"
+    if (isTireCategory || isIndustrialTireCategory) {
+      // Індивідуальний фільтр для шин
       if (sp.width) {
         whereConditions.push({ width: { equals: Number(sp.width) } })
       }
@@ -205,7 +207,7 @@ export default async function CatalogSlugPage({
       if (sp.diameter) {
         whereConditions.push({ diameter: { equals: Number(sp.diameter) } })
       }
-      if (sp.season) {
+      if (isTireCategory && sp.season) {
         whereConditions.push({ season: { equals: sp.season } })
       }
       if (sp.brand) {
@@ -262,10 +264,10 @@ export default async function CatalogSlugPage({
       collection: 'products',
       where: { category: { equals: category.id }, isPublished: { equals: true } },
       limit: 25000,
-      depth: 1, // щоб підтягнути brand як об'єкт
+      depth: 1,
     })
 
-    // Унікальні бренди з товарів категорії (для всіх категорій)
+    // Унікальні бренди з товарів категорії
     const brandMap = new Map<number, { id: number; name: string }>()
     allProducts.docs.forEach((p: any) => {
       if (p.brand && typeof p.brand === 'object' && p.brand.id && p.brand.name) {
@@ -280,7 +282,7 @@ export default async function CatalogSlugPage({
     let diameters: number[] = []
     let seasons: string[] = []
 
-    if (isTireCategory) {
+    if (isTireCategory || isIndustrialTireCategory) {
       widths = [
         ...new Set(allProducts.docs.map((p: any) => p.width).filter(Boolean) as number[]),
       ].sort((a, b) => a - b)
@@ -290,7 +292,11 @@ export default async function CatalogSlugPage({
       diameters = [
         ...new Set(allProducts.docs.map((p: any) => p.diameter).filter(Boolean) as number[]),
       ].sort((a, b) => a - b)
-      seasons = [...new Set(allProducts.docs.map((p: any) => p.season).filter(Boolean) as string[])]
+      if (isTireCategory) {
+        seasons = [
+          ...new Set(allProducts.docs.map((p: any) => p.season).filter(Boolean) as string[]),
+        ]
+      }
     }
 
     const paginationParams = {
@@ -312,7 +318,7 @@ export default async function CatalogSlugPage({
         </Link>
         <h1 className={styles.title}>{category.title}</h1>
 
-        {isTireCategory ? (
+        {isTireCategory || isIndustrialTireCategory ? (
           <TireFilter
             widths={widths}
             heights={heights}
@@ -327,6 +333,7 @@ export default async function CatalogSlugPage({
               brand: sp.brand,
             }}
             basePath={`/catalog/${category.slug}`}
+            hideSeason={isIndustrialTireCategory}
           />
         ) : (
           <div className={styles.filtersAndProducts}>
@@ -422,7 +429,7 @@ export default async function CatalogSlugPage({
           </div>
         )}
 
-        {isTireCategory && (
+        {(isTireCategory || isIndustrialTireCategory) && (
           <div className={styles.productsList}>
             {productsData.docs.length === 0 ? (
               <p className={styles.empty}>У цій категорії поки що немає товарів.</p>

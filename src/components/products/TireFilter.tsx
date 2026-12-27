@@ -14,6 +14,7 @@ interface TireFilterProps {
     brand?: string
   }
   basePath: string
+  hideSeason?: boolean
 }
 
 export function TireFilter({
@@ -24,6 +25,7 @@ export function TireFilter({
   brands,
   selected,
   basePath,
+  hideSeason = false,
 }: TireFilterProps) {
   return (
     <form method="get" action={basePath} className={styles.filter}>
@@ -78,17 +80,19 @@ export function TireFilter({
           </select>
         </div>
 
-        <div className={styles.field}>
-          <label>Сезон</label>
-          <select name="season" defaultValue={selected.season || ''}>
-            <option value="">Всі</option>
-            {seasons.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </div>
+        {!hideSeason && (
+          <div className={styles.field}>
+            <label>Сезон</label>
+            <select name="season" defaultValue={selected.season || ''}>
+              <option value="">Всі</option>
+              {seasons.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       <div className={styles.actions}>
