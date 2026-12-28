@@ -194,7 +194,9 @@ export default async function CatalogSlugPage({
       category.slug === 'lehkovi-shyny' ||
       category.title === 'Легкові шини' ||
       category.slug === 'vantaghni-shyny' ||
-      category.title === 'Вантажні шини'
+      category.title === 'Вантажні шини' ||
+      category.slug === 'silgospshyny' ||
+      category.title === 'Сільгоспшини'
 
     const isIndustrialTireCategory =
       category.slug === 'industrialni-shyny' || category.title === 'Індустріальні шини'
