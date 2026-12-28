@@ -190,7 +190,12 @@ export default async function CatalogSlugPage({
     ]
 
     // Перевіряємо тип категорії
-    const isTireCategory = category.slug === 'lehkovi-shyny' || category.title === 'Легкові шини'
+    const isTireCategory =
+      category.slug === 'lehkovi-shyny' ||
+      category.title === 'Легкові шини' ||
+      category.slug === 'vantaghni-shyny' ||
+      category.title === 'Вантажні шини'
+
     const isIndustrialTireCategory =
       category.slug === 'industrialni-shyny' || category.title === 'Індустріальні шини'
 
