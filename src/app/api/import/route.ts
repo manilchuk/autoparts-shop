@@ -254,19 +254,19 @@ export async function POST(req: Request) {
         })
 
         if (specMap['ширина профілю']) {
-          const widthValue = specMap['ширина профілю'].replace(/[^0-9.]/g, '')
+          const widthValue = specMap['ширина профілю'].replace(',', '.').replace(/[^0-9.]/g, '')
           if (widthValue) {
             productData.width = Number(widthValue)
           }
         }
         if (specMap['висота профілю']) {
-          const heightValue = specMap['висота профілю'].replace(/[^0-9.]/g, '')
+          const heightValue = specMap['висота профілю'].replace(',', '.').replace(/[^0-9.]/g, '')
           if (heightValue) {
             productData.height = Number(heightValue)
           }
         }
         if (specMap['діаметр']) {
-          const diameterValue = specMap['діаметр'].replace(/[^0-9.]/g, '')
+          const diameterValue = specMap['діаметр'].replace(',', '.').replace(/[^0-9.]/g, '')
           if (diameterValue) {
             productData.diameter = Number(diameterValue)
           }
