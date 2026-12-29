@@ -128,6 +128,7 @@ export default async function CatalogSlugPage({
     height?: string
     diameter?: string
     season?: string
+    axis?: string
   }>
 }) {
   const { slug } = await params
@@ -201,6 +202,9 @@ export default async function CatalogSlugPage({
     const isIndustrialTireCategory =
       category.slug === 'industrialni-shyny' || category.title === 'Індустріальні шини'
 
+    const isTruckTireCategory =
+      category.slug === 'vantaghni-shyny' || category.title === 'Вантажні шини'
+
     const currentPage = Number(sp.page) || 1
 
     if (isTireCategory || isIndustrialTireCategory) {
@@ -225,6 +229,9 @@ export default async function CatalogSlugPage({
         if (brandIds.length > 0) {
           whereConditions.push({ brand: { in: brandIds } })
         }
+      }
+      if (isTruckTireCategory && sp.axis) {
+        whereConditions.push({ axis: { equals: sp.axis } })
       }
     } else {
       // Загальний фільтр для інших категорій
@@ -288,6 +295,7 @@ export default async function CatalogSlugPage({
     let heights: number[] = []
     let diameters: number[] = []
     let seasons: string[] = []
+    let axes: string[] = []
 
     if (isTireCategory || isIndustrialTireCategory) {
       widths = [
@@ -304,6 +312,11 @@ export default async function CatalogSlugPage({
           ...new Set(allProducts.docs.map((p: any) => p.season).filter(Boolean) as string[]),
         ]
       }
+      if (isTruckTireCategory) {
+        axes = [
+          ...new Set(allProducts.docs.map((p: any) => p.axis).filter(Boolean) as string[]),
+        ].sort()
+      }
     }
 
     const paginationParams = {
@@ -316,6 +329,7 @@ export default async function CatalogSlugPage({
       height: sp.height,
       diameter: sp.diameter,
       season: sp.season,
+      axis: sp.axis,
     }
 
     return (
@@ -332,15 +346,19 @@ export default async function CatalogSlugPage({
             diameters={diameters}
             seasons={seasons}
             brands={brands}
+            axes={axes}
             selected={{
               width: sp.width,
               height: sp.height,
               diameter: sp.diameter,
               season: sp.season,
               brand: sp.brand,
+              axis: sp.axis,
+              sort: sp.sort,
             }}
             basePath={`/catalog/${category.slug}`}
             hideSeason={isIndustrialTireCategory}
+            showAxis={isTruckTireCategory}
           />
         ) : (
           <div className={styles.filtersAndProducts}>

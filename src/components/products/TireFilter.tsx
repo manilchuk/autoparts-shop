@@ -6,15 +6,19 @@ interface TireFilterProps {
   diameters: number[]
   seasons: string[]
   brands: { id: number; name: string }[]
+  axes?: string[]
   selected: {
     width?: string
     height?: string
     diameter?: string
     season?: string
     brand?: string
+    axis?: string
+    sort?: string
   }
   basePath: string
   hideSeason?: boolean
+  showAxis?: boolean
 }
 
 export function TireFilter({
@@ -23,9 +27,11 @@ export function TireFilter({
   diameters,
   seasons,
   brands,
+  axes = [],
   selected,
   basePath,
   hideSeason = false,
+  showAxis = false,
 }: TireFilterProps) {
   return (
     <form method="get" action={basePath} className={styles.filter}>
@@ -93,6 +99,29 @@ export function TireFilter({
             </select>
           </div>
         )}
+
+        {showAxis && axes.length > 0 && (
+          <div className={styles.field}>
+            <label>Вісь</label>
+            <select name="axis" defaultValue={selected.axis || ''}>
+              <option value="">Всі</option>
+              {axes.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        <div className={styles.field}>
+          <label>Сортування</label>
+          <select name="sort" defaultValue={selected.sort || ''}>
+            <option value="">За замовчуванням</option>
+            <option value="price_asc">Ціна: за зростанням</option>
+            <option value="price_desc">Ціна: за спаданням</option>
+          </select>
+        </div>
       </div>
 
       <div className={styles.actions}>
