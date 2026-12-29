@@ -277,6 +277,9 @@ export async function POST(req: Request) {
           else if (seasonValue.includes('зим')) productData.season = 'зимова'
           else if (seasonValue.includes('всесезон')) productData.season = 'всесезонна'
         }
+        if (specMap['вісь']) {
+          productData.axis = specMap['вісь']
+        }
 
         if (existing.docs.length > 0) {
           await payload.update({
