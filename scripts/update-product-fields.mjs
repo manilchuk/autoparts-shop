@@ -31,11 +31,13 @@ const updateProductFields = async () => {
     }
 
     for (const product of products) {
-      if (product.width && product.height && product.diameter && product.season) {
-        skipped++
-        continue
-      }
       try {
+        // Пропускаємо товари, які вже оновлені (мають width, height, diameter, season)
+        if (product.width && product.height && product.diameter && product.season) {
+          skipped++
+          continue
+        }
+
         const specs = product.specifications || []
 
         if (specs.length === 0) {
@@ -50,18 +52,25 @@ const updateProductFields = async () => {
 
         const updateData = {}
 
+        // Ширина профілю (з обробкою коми)
         if (specMap['ширина профілю']) {
-          const widthValue = specMap['ширина профілю'].replace(/[^0-9.]/g, '')
+          const widthValue = specMap['ширина профілю'].replace(',', '.').replace(/[^0-9.]/g, '')
           if (widthValue) updateData.width = Number(widthValue)
         }
+
+        // Висота профілю (з обробкою коми)
         if (specMap['висота профілю']) {
-          const heightValue = specMap['висота профілю'].replace(/[^0-9.]/g, '')
+          const heightValue = specMap['висота профілю'].replace(',', '.').replace(/[^0-9.]/g, '')
           if (heightValue) updateData.height = Number(heightValue)
         }
+
+        // Діаметр (з обробкою коми)
         if (specMap['діаметр']) {
-          const diameterValue = specMap['діаметр'].replace(/[^0-9.]/g, '')
+          const diameterValue = specMap['діаметр'].replace(',', '.').replace(/[^0-9.]/g, '')
           if (diameterValue) updateData.diameter = Number(diameterValue)
         }
+
+        // Сезон
         if (specMap['сезон']) {
           const seasonValue = specMap['сезон'].toLowerCase()
           if (seasonValue.includes('літ')) updateData.season = 'літня'

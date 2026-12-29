@@ -264,6 +264,10 @@ export interface Product {
    */
   season?: ('літня' | 'зимова' | 'всесезонна') | null;
   /**
+   * Для фільтрації (наприклад, рульова, ведуча)
+   */
+  axis?: string | null;
+  /**
    * URL зображення, яке буде відображатися на сайті (якщо не завантажено через Media)
    */
   imageUrl?: string | null;
@@ -517,6 +521,7 @@ export interface ProductsSelect<T extends boolean = true> {
   height?: T;
   diameter?: T;
   season?: T;
+  axis?: T;
   imageUrl?: T;
   images?:
     | T

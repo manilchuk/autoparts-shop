@@ -136,6 +136,14 @@ export const Products: CollectionConfig = {
       },
     },
     {
+      name: 'axis',
+      type: 'text',
+      label: 'Вісь',
+      admin: {
+        description: 'Для фільтрації (наприклад, рульова, ведуча)',
+      },
+    },
+    {
       name: 'imageUrl',
       type: 'text',
       label: 'URL зображення (для імпорту)',
