@@ -28,7 +28,6 @@ export function RegisterForm() {
     setIsLoading(true)
     setError('')
 
-    // Перевірка, чи паролі співпадають
     if (formData.password !== formData.confirmPassword) {
       setError('Паролі не співпадають')
       setIsLoading(false)
@@ -145,7 +144,9 @@ export function RegisterForm() {
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Приховати пароль' : 'Показати пароль'}
               >
-                {showPassword ? '🙈' : '👁️'}
+                <svg width="20" height="20" aria-hidden="true">
+                  <use href={showPassword ? '/sprite.svg#icon-eye-off' : '/sprite.svg#icon-eye'} />
+                </svg>
               </button>
             </div>
           </div>
@@ -166,7 +167,11 @@ export function RegisterForm() {
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 aria-label={showConfirmPassword ? 'Приховати пароль' : 'Показати пароль'}
               >
-                {showConfirmPassword ? '🙈' : '👁️'}
+                <svg width="20" height="20" aria-hidden="true">
+                  <use
+                    href={showConfirmPassword ? '/sprite.svg#icon-eye-off' : '/sprite.svg#icon-eye'}
+                  />
+                </svg>
               </button>
             </div>
           </div>

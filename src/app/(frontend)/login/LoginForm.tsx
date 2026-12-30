@@ -138,7 +138,9 @@ export function LoginForm() {
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Приховати пароль' : 'Показати пароль'}
               >
-                {showPassword ? '🙈' : '👁️'}
+                <svg width="20" height="20" aria-hidden="true">
+                  <use href={showPassword ? '/sprite.svg#icon-eye-off' : '/sprite.svg#icon-eye'} />
+                </svg>
               </button>
             </div>
           </div>
