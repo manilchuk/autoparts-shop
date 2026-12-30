@@ -14,6 +14,7 @@ interface CartContextType {
   removeItem: (productId: number) => void
   updateQuantity: (productId: number, quantity: number) => void
   clearCart: () => void
+  syncCart: () => Promise<void>
   totalItems: number
   totalPrice: number
 }
@@ -72,12 +73,56 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems([])
   }
 
+  // Синхронізація кошика з базою (актуальні ціни, назви, залишки)
+  const syncCart = async () => {
+    if (items.length === 0) return
+
+    try {
+      const productIds = items.map((item) => item.product.id)
+      const res = await fetch('/api/cart/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productIds }),
+      })
+
+      if (!res.ok) {
+        console.error('Failed to sync cart')
+        return
+      }
+
+      const data = await res.json()
+      const validProducts = data.products as Product[]
+
+      setItems(
+        (prevItems) =>
+          prevItems
+            .map((item) => {
+              const updated = validProducts.find((p) => p.id === item.product.id)
+              if (!updated) return null // товар недоступний — прибираємо
+              return { ...item, product: updated }
+            })
+            .filter(Boolean) as CartItem[],
+      )
+    } catch (err) {
+      console.error('Sync cart error:', err)
+    }
+  }
+
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
   const totalPrice = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
 
   return (
     <CartContext.Provider
-      value={{ items, addItem, removeItem, updateQuantity, clearCart, totalItems, totalPrice }}
+      value={{
+        items,
+        addItem,
+        removeItem,
+        updateQuantity,
+        clearCart,
+        syncCart,
+        totalItems,
+        totalPrice,
+      }}
     >
       {children}
     </CartContext.Provider>

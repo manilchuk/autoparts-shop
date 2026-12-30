@@ -1,11 +1,30 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useCart } from '@/context/CartContext'
 import styles from './page.module.css'
 
 export function CartClient() {
-  const { items, removeItem, updateQuantity, totalPrice, clearCart } = useCart()
+  const { items, removeItem, updateQuantity, totalPrice, clearCart, syncCart } = useCart()
+  const [isSyncing, setIsSyncing] = useState(true)
+
+  useEffect(() => {
+    const doSync = async () => {
+      await syncCart()
+      setIsSyncing(false)
+    }
+    doSync()
+  }, [])
+
+  if (isSyncing) {
+    return (
+      <div className={`container ${styles.empty}`}>
+        <div className={styles.spinner}></div>
+        <p style={{ marginTop: '16px', color: 'var(--text-secondary)' }}>Оновлення кошика...</p>
+      </div>
+    )
+  }
 
   if (items.length === 0) {
     return (
@@ -35,6 +54,12 @@ export function CartClient() {
                         ? item.product.images[0].image.url!
                         : ''
                     }
+                    alt={item.product.name}
+                    className={styles.image}
+                  />
+                ) : item.product.imageUrl ? (
+                  <img
+                    src={item.product.imageUrl}
                     alt={item.product.name}
                     className={styles.image}
                   />
