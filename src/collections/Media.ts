@@ -4,6 +4,15 @@ export const Media: CollectionConfig = {
   slug: 'media',
   access: {
     read: () => true,
+    create: ({ req: { user } }) => {
+      return user?.role === 'admin' || user?.role === 'manager'
+    },
+    update: ({ req: { user } }) => {
+      return user?.role === 'admin' || user?.role === 'manager'
+    },
+    delete: ({ req: { user } }) => {
+      return user?.role === 'admin'
+    },
   },
   upload: {
     staticDir: 'media',

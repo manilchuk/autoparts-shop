@@ -8,6 +8,15 @@ export const Brands: CollectionConfig = {
   },
   access: {
     read: () => true,
+    create: ({ req: { user } }) => {
+      return user?.role === 'admin' || user?.role === 'manager'
+    },
+    update: ({ req: { user } }) => {
+      return user?.role === 'admin' || user?.role === 'manager'
+    },
+    delete: ({ req: { user } }) => {
+      return user?.role === 'admin'
+    },
   },
   fields: [
     {

@@ -37,6 +37,9 @@ export const Users: CollectionConfig = {
       return false
     },
     delete: ({ req: { user } }) => user?.role === 'admin',
+    admin: ({ req: { user } }) => {
+      return user?.role === 'admin' || user?.role === 'manager'
+    },
   },
   hooks: {
     beforeChange: [
@@ -62,6 +65,10 @@ export const Users: CollectionConfig = {
       label: 'Роль',
       admin: {
         position: 'sidebar',
+      },
+      access: {
+        update: ({ req: { user } }) => user?.role === 'admin',
+        create: ({ req: { user } }) => user?.role === 'admin',
       },
     },
     {

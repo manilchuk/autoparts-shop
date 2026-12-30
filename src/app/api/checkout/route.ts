@@ -12,7 +12,6 @@ export async function POST(req: Request) {
       customerPhone,
       shippingAddress,
       items,
-      total,
       paymentMethod,
       comment,
     } = body
@@ -25,7 +24,10 @@ export async function POST(req: Request) {
     const headersList = await headers()
     const { user } = await payload.auth({ headers: headersList })
 
-    // Перевіряємо залишки перед створенням замовлення
+    // Перевіряємо залишки та перераховуємо суму за актуальними цінами з бази
+    let calculatedTotal = 0
+    const validatedItems = []
+
     for (const item of items) {
       const product = await payload.findByID({
         collection: 'products',
@@ -47,17 +49,20 @@ export async function POST(req: Request) {
           { status: 400 },
         )
       }
+
+      // Перераховуємо суму за актуальною ціною з бази
+      calculatedTotal += product.price * item.quantity
+
+      validatedItems.push({
+        product: product.id,
+        productName: product.name,
+        sku: product.sku,
+        price: product.price, // актуальна ціна з бази
+        quantity: item.quantity,
+      })
     }
 
     const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`
-
-    const formattedItems = items.map((item: any) => ({
-      product: item.product.id,
-      productName: item.product.name,
-      sku: item.product.sku,
-      price: item.product.price,
-      quantity: item.quantity,
-    }))
 
     const status = paymentMethod === 'cod' ? 'new' : 'pending_payment'
 
@@ -69,8 +74,8 @@ export async function POST(req: Request) {
         customerEmail,
         customerPhone,
         shippingAddress,
-        items: formattedItems,
-        total,
+        items: validatedItems,
+        total: calculatedTotal, // використовуємо перераховану суму
         paymentMethod,
         comment,
         status,
@@ -98,13 +103,13 @@ export async function POST(req: Request) {
 
     // Відправляємо email покупцю
     try {
-      const itemsHtml = items
+      const itemsHtml = validatedItems
         .map(
-          (item: any) =>
+          (item) =>
             `<tr>
-              <td style="padding: 8px; border-bottom: 1px solid #eee;">${item.product.name}</td>
+              <td style="padding: 8px; border-bottom: 1px solid #eee;">${item.productName}</td>
               <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: center;">${item.quantity}</td>
-              <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${item.product.price * item.quantity} ₴</td>
+              <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${item.price * item.quantity} ₴</td>
             </tr>`,
         )
         .join('')
@@ -124,7 +129,7 @@ export async function POST(req: Request) {
               <h2 style="color: #333; margin-top: 0;">Дякуємо за замовлення!</h2>
               <p style="color: #555;">Вітаємо, ${customerName}!</p>
               <p style="color: #555;">Ваше замовлення <strong>№${orderNumber}</strong> успішно прийнято.</p>
-              
+
               <h3 style="color: #333; margin-top: 24px;">Деталі замовлення:</h3>
               <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
                 <thead>
@@ -138,21 +143,21 @@ export async function POST(req: Request) {
                   ${itemsHtml}
                 </tbody>
               </table>
-              
+
               <p style="color: #333; font-size: 18px; font-weight: bold; text-align: right;">
-                Разом: ${total} ₴
+                Разом: ${calculatedTotal} ₴
               </p>
-              
+
               <div style="background-color: #f9f9f9; padding: 16px; border-radius: 8px; margin-top: 16px;">
                 <p style="color: #555; margin: 4px 0;"><strong>Доставка:</strong> ${shippingAddress}</p>
                 <p style="color: #555; margin: 4px 0;"><strong>Оплата:</strong> ${paymentMethod || 'Не вказано'}</p>
                 ${comment ? `<p style="color: #555; margin: 4px 0;"><strong>Коментар:</strong> ${comment}</p>` : ''}
               </div>
-              
+
               <p style="color: #555; margin-top: 24px;">
                 Наш менеджер зв'яжеться з вами найближчим часом для підтвердження замовлення.
               </p>
-              
+
               <p style="color: #888; font-size: 12px; margin-top: 24px;">
                 Якщо у вас виникли питання, зв'яжіться з нами за телефоном: +380 (67) 460-09-95
               </p>
@@ -172,15 +177,11 @@ export async function POST(req: Request) {
       })
     } catch (emailError) {
       console.error('Failed to send order confirmation email:', emailError)
-      // Не блокуємо створення замовлення, якщо лист не відправився
     }
 
     // Відправляємо сповіщення в Telegram
-    const itemsList = items
-      .map(
-        (item: any) =>
-          `• ${item.product.name} x${item.quantity} — ${item.product.price * item.quantity} ₴`,
-      )
+    const itemsList = validatedItems
+      .map((item) => `• ${item.productName} x${item.quantity} — ${item.price * item.quantity} ₴`)
       .join('\n')
 
     const telegramMessage = `
@@ -195,7 +196,7 @@ export async function POST(req: Request) {
 📦 <b>Товари:</b>
 ${itemsList}
 
-💰 <b>Разом:</b> ${total} ₴
+💰 <b>Разом:</b> ${calculatedTotal} ₴
 ${comment ? `\n💬 <b>Коментар:</b> ${comment}` : ''}
 
 🕒 ${new Date().toLocaleString('uk-UA')}

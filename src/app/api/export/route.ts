@@ -35,10 +35,8 @@ export async function GET(req: Request) {
     const headersList = await headers()
     const { user } = await payload.auth({ headers: headersList })
 
-    const referer = req.headers.get('referer') || ''
-    const isAdminRequest = referer.includes('/admin')
-
-    if (!user && !isAdminRequest) {
+    // Тільки адміністратор та менеджер можуть експортувати
+    if (user?.role !== 'admin' && user?.role !== 'manager') {
       return NextResponse.json({ error: 'Доступ заборонено' }, { status: 403 })
     }
 
