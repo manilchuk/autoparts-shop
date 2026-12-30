@@ -64,7 +64,7 @@ export async function POST(req: Request) {
 
     const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`
 
-    const status = paymentMethod === 'cod' ? 'new' : 'pending_payment'
+    const status = paymentMethod?.toLowerCase().includes('післяплата') ? 'new' : 'pending_payment'
 
     const order = await payload.create({
       collection: 'orders',
