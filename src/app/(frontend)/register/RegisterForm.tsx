@@ -71,6 +71,23 @@ export function RegisterForm() {
     }
   }
 
+  // Функція для валідації паролю українською
+  const handlePasswordInvalid = (e: React.FormEvent<HTMLInputElement>) => {
+    const input = e.currentTarget
+    if (input.validity.tooShort) {
+      input.setCustomValidity(
+        `Пароль має містити щонайменше 8 символів (ви ввели ${input.value.length})`,
+      )
+    } else {
+      input.setCustomValidity('')
+    }
+  }
+
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.currentTarget.setCustomValidity('')
+    handleChange(e)
+  }
+
   if (success) {
     return (
       <div className={styles.authPage}>
@@ -99,7 +116,14 @@ export function RegisterForm() {
           </div>
           <div className={styles.field}>
             <label>Пароль *</label>
-            <input type="password" name="password" required minLength={8} onChange={handleChange} />
+            <input
+              type="password"
+              name="password"
+              required
+              minLength={8}
+              onChange={handlePasswordChange}
+              onInvalid={handlePasswordInvalid}
+            />
           </div>
           <div className={styles.field}>
             <label>Ім'я</label>
