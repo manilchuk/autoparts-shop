@@ -8,6 +8,7 @@ export function RegisterForm() {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
+    confirmPassword: '',
     firstName: '',
     lastName: '',
     phone: '',
@@ -15,6 +16,8 @@ export function RegisterForm() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
@@ -25,12 +28,23 @@ export function RegisterForm() {
     setIsLoading(true)
     setError('')
 
+    // Перевірка, чи паролі співпадають
+    if (formData.password !== formData.confirmPassword) {
+      setError('Паролі не співпадають')
+      setIsLoading(false)
+      return
+    }
+
     try {
       const res = await fetch('/api/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...formData,
+          email: formData.email,
+          password: formData.password,
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          phone: formData.phone,
           role: 'customer',
         }),
       })
@@ -71,7 +85,6 @@ export function RegisterForm() {
     }
   }
 
-  // Функція для валідації паролю українською
   const handlePasswordInvalid = (e: React.FormEvent<HTMLInputElement>) => {
     const input = e.currentTarget
     if (input.validity.tooShort) {
@@ -114,17 +127,50 @@ export function RegisterForm() {
             <label>Email *</label>
             <input type="email" name="email" required onChange={handleChange} />
           </div>
+
           <div className={styles.field}>
             <label>Пароль *</label>
-            <input
-              type="password"
-              name="password"
-              required
-              minLength={8}
-              onChange={handlePasswordChange}
-              onInvalid={handlePasswordInvalid}
-            />
+            <div className={styles.passwordWrapper}>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                name="password"
+                required
+                minLength={8}
+                onChange={handlePasswordChange}
+                onInvalid={handlePasswordInvalid}
+              />
+              <button
+                type="button"
+                className={styles.passwordToggle}
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Приховати пароль' : 'Показати пароль'}
+              >
+                {showPassword ? '🙈' : '👁️'}
+              </button>
+            </div>
           </div>
+
+          <div className={styles.field}>
+            <label>Підтвердіть пароль *</label>
+            <div className={styles.passwordWrapper}>
+              <input
+                type={showConfirmPassword ? 'text' : 'password'}
+                name="confirmPassword"
+                required
+                minLength={8}
+                onChange={handleChange}
+              />
+              <button
+                type="button"
+                className={styles.passwordToggle}
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={showConfirmPassword ? 'Приховати пароль' : 'Показати пароль'}
+              >
+                {showConfirmPassword ? '🙈' : '👁️'}
+              </button>
+            </div>
+          </div>
+
           <div className={styles.field}>
             <label>Ім'я</label>
             <input type="text" name="firstName" onChange={handleChange} />
