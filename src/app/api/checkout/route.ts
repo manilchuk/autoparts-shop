@@ -24,46 +24,70 @@ export async function POST(req: Request) {
     const headersList = await headers()
     const { user } = await payload.auth({ headers: headersList })
 
-    // Перевіряємо залишки та перераховуємо суму за актуальними цінами з бази
+    // Перевіряємо, що кількість — ціле число
+    for (const item of items) {
+      if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+        return NextResponse.json(
+          {
+            error: `Некоректна кількість товару "${item.product?.name || '?'}": має бути ціле число більше 0`,
+          },
+          { status: 400 },
+        )
+      }
+    }
+
+    // Агрегуємо кількість по кожному товару (якщо той самий товар двома рядками)
+    const quantityByProduct = new Map<number, number>()
+    for (const item of items) {
+      const productId = item.product.id
+      quantityByProduct.set(productId, (quantityByProduct.get(productId) || 0) + item.quantity)
+    }
+
+    // Перевіряємо залишки та публікацію для кожного унікального товару
     let calculatedTotal = 0
     const validatedItems = []
 
-    for (const item of items) {
+    for (const [productId, totalQuantity] of quantityByProduct.entries()) {
       const product = await payload.findByID({
         collection: 'products',
-        id: item.product.id,
+        id: productId,
       })
 
       if (!product) {
+        return NextResponse.json({ error: `Товар з ID ${productId} не знайдено` }, { status: 400 })
+      }
+
+      if (!product.isPublished) {
         return NextResponse.json(
-          { error: `Товар "${item.product.name}" не знайдено` },
+          { error: `Товар "${product.name}" знято з публікації` },
           { status: 400 },
         )
       }
 
-      if (product.stockQuantity < item.quantity) {
+      if (product.stockQuantity < totalQuantity) {
         return NextResponse.json(
           {
-            error: `Недостатньо товару "${product.name}" на складі. Доступно: ${product.stockQuantity}`,
+            error: `Недостатньо товару "${product.name}" на складі. Доступно: ${product.stockQuantity}, потрібно: ${totalQuantity}`,
           },
           { status: 400 },
         )
       }
 
       // Перераховуємо суму за актуальною ціною з бази
-      calculatedTotal += product.price * item.quantity
+      calculatedTotal += product.price * totalQuantity
 
       validatedItems.push({
         product: product.id,
         productName: product.name,
         sku: product.sku,
-        price: product.price, // актуальна ціна з бази
-        quantity: item.quantity,
+        price: product.price,
+        quantity: totalQuantity,
       })
     }
 
     const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`
 
+    // Визначаємо статус: якщо післяплата — new, інакше — pending_payment
     const status = paymentMethod?.toLowerCase().includes('післяплата') ? 'new' : 'pending_payment'
 
     const order = await payload.create({
@@ -75,7 +99,7 @@ export async function POST(req: Request) {
         customerPhone,
         shippingAddress,
         items: validatedItems,
-        total: calculatedTotal, // використовуємо перераховану суму
+        total: calculatedTotal,
         paymentMethod,
         comment,
         status,
@@ -83,18 +107,18 @@ export async function POST(req: Request) {
       },
     })
 
-    // Зменшуємо залишки товарів
-    for (const item of items) {
+    // Зменшуємо залишки товарів (за агрегованою кількістю)
+    for (const [productId, totalQuantity] of quantityByProduct.entries()) {
       const product = await payload.findByID({
         collection: 'products',
-        id: item.product.id,
+        id: productId,
       })
 
-      const newStock = Math.max(0, product.stockQuantity - item.quantity)
+      const newStock = Math.max(0, product.stockQuantity - totalQuantity)
 
       await payload.update({
         collection: 'products',
-        id: item.product.id,
+        id: productId,
         data: {
           stockQuantity: newStock,
         },

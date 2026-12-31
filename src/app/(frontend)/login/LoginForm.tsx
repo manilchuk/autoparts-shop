@@ -26,6 +26,21 @@ export function LoginForm() {
       })
 
       if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+
+        // Перевіряємо, чи це помилка «email не підтверджено»
+        const message = data?.message || ''
+        if (
+          message.toLowerCase().includes('verify') ||
+          message.toLowerCase().includes('not verified') ||
+          message.toLowerCase().includes('unverified') ||
+          message.toLowerCase().includes('verification')
+        ) {
+          throw new Error(
+            'Ваш email не підтверджено. Будь ласка, перевірте пошту та перейдіть за посиланням для підтвердження.',
+          )
+        }
+
         throw new Error('Невірний email або пароль')
       }
 

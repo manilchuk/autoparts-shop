@@ -30,9 +30,6 @@ export const Users: CollectionConfig = {
                 <p style="color: #888; font-size: 12px; margin-top: 24px;">
                   Якщо ви не реєструвалися на сайті, просто проігноруйте цей лист.
                 </p>
-                <p style="color: #888; font-size: 12px;">
-                  Посилання дійсне протягом 24 годин.
-                </p>
               </div>
               <div style="background-color: #1b1e24; padding: 16px; text-align: center;">
                 <p style="color: #888; font-size: 12px; margin: 0;">© ${new Date().getFullYear()} АГРОТЕХСЕЙЛ ПЛЮС. Всі права захищені.</p>

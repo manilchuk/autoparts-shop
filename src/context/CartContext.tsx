@@ -17,6 +17,7 @@ interface CartContextType {
   syncCart: () => Promise<void>
   totalItems: number
   totalPrice: number
+  isInitialized: boolean
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
@@ -73,7 +74,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems([])
   }
 
-  // Синхронізація кошика з базою (актуальні ціни, назви, залишки)
   const syncCart = async () => {
     if (items.length === 0) return
 
@@ -98,7 +98,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           prevItems
             .map((item) => {
               const updated = validProducts.find((p) => p.id === item.product.id)
-              if (!updated) return null // товар недоступний — прибираємо
+              if (!updated) return null
               return { ...item, product: updated }
             })
             .filter(Boolean) as CartItem[],
@@ -122,6 +122,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         syncCart,
         totalItems,
         totalPrice,
+        isInitialized,
       }}
     >
       {children}

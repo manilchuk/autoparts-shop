@@ -6,16 +6,19 @@ import { useCart } from '@/context/CartContext'
 import styles from './page.module.css'
 
 export function CartClient() {
-  const { items, removeItem, updateQuantity, totalPrice, clearCart, syncCart } = useCart()
+  const { items, removeItem, updateQuantity, totalPrice, clearCart, syncCart, isInitialized } =
+    useCart()
   const [isSyncing, setIsSyncing] = useState(true)
 
   useEffect(() => {
+    if (!isInitialized) return
+
     const doSync = async () => {
       await syncCart()
       setIsSyncing(false)
     }
     doSync()
-  }, [])
+  }, [isInitialized])
 
   if (isSyncing) {
     return (

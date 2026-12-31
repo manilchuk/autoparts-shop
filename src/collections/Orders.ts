@@ -12,7 +12,8 @@ export const Orders: CollectionConfig = {
       if (user) return { customer: { equals: user.id } }
       return false
     },
-    create: () => true,
+    // Забороняємо пряме створення через REST API (тільки через /api/checkout)
+    create: () => false,
     update: ({ req: { user } }) => {
       return user?.role === 'admin' || user?.role === 'manager'
     },
@@ -23,7 +24,6 @@ export const Orders: CollectionConfig = {
   hooks: {
     afterChange: [
       async ({ doc, previousDoc, operation, req }) => {
-        // Спрацьовує лише при оновленні, коли статус змінився
         if (operation === 'update' && previousDoc?.status !== doc.status) {
           const statusLabels: Record<string, string> = {
             new: 'Нове',
@@ -38,10 +38,8 @@ export const Orders: CollectionConfig = {
 
           const statusLabel = statusLabels[doc.status] || doc.status
 
-          // Визначаємо email покупця
           let customerEmail = doc.customerEmail
 
-          // Якщо email порожній, але є customer — беремо email з користувача
           if (!customerEmail && doc.customer) {
             try {
               const userId = typeof doc.customer === 'object' ? doc.customer.id : doc.customer
@@ -88,7 +86,7 @@ export const Orders: CollectionConfig = {
                       <p style="font-size: 20px; font-weight: bold; color: #f58a1f; text-align: center; padding: 12px; background-color: #f9f9f9; border-radius: 8px;">
                         ${statusLabel}
                       </p>
-                      
+
                       <h3 style="color: #333; margin-top: 24px;">Деталі замовлення:</h3>
                       <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
                         <thead>
@@ -102,11 +100,11 @@ export const Orders: CollectionConfig = {
                           ${itemsHtml}
                         </tbody>
                       </table>
-                      
+
                       <p style="color: #333; font-size: 18px; font-weight: bold; text-align: right;">
                         Разом: ${doc.total} ₴
                       </p>
-                      
+
                       <p style="color: #555; margin-top: 24px;">
                         Якщо у вас виникли питання, зв'яжіться з нами за телефоном: +380 (67) 460-09-95
                       </p>
