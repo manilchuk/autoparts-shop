@@ -28,13 +28,25 @@ export function LoginForm() {
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
 
-        // Перевіряємо, чи це помилка «email не підтверджено»
-        const message = data?.message || ''
+        // Payload повертає помилку в errors[0].message (або в message)
+        const messages: string[] = []
+        if (data?.errors && Array.isArray(data.errors)) {
+          data.errors.forEach((err: any) => {
+            if (err?.message) messages.push(String(err.message))
+          })
+        }
+        if (data?.message) messages.push(String(data.message))
+
+        const combined = messages.join(' ').toLowerCase()
+
+        // Перевіряємо українські та англійські варіанти
         if (
-          message.toLowerCase().includes('verify') ||
-          message.toLowerCase().includes('not verified') ||
-          message.toLowerCase().includes('unverified') ||
-          message.toLowerCase().includes('verification')
+          combined.includes('підтверд') ||
+          combined.includes('пошт') ||
+          combined.includes('verify') ||
+          combined.includes('not verified') ||
+          combined.includes('unverified') ||
+          combined.includes('verification')
         ) {
           throw new Error(
             'Ваш email не підтверджено. Будь ласка, перевірте пошту та перейдіть за посиланням для підтвердження.',

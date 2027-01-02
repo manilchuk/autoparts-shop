@@ -16,7 +16,7 @@ export function AddToCartButton({ product }: { product: Product }) {
     'slug' in product.category &&
     product.category.slug === 'legkovi-shyny'
 
-  const defaultQuantity = isLightTireCategory ? 2 : 1
+  const defaultQuantity = isLightTireCategory ? Math.min(2, product.stockQuantity) : 1
   const [quantity, setQuantity] = useState(defaultQuantity)
   const [isAdded, setIsAdded] = useState(false)
   const [isQuickOrderOpen, setIsQuickOrderOpen] = useState(false)
