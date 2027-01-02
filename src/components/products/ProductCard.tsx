@@ -13,11 +13,23 @@ export function ProductCard({ product }: ProductCardProps) {
   const imageUrl = imageFromMedia || product.imageUrl || null
   const imageAlt = typeof mainImage === 'object' && mainImage?.alt ? mainImage.alt : product.name
 
-  // Витягуємо назву бренду (якщо brand — об'єкт, беремо name; якщо число — не показуємо)
+  // Витягуємо назву бренду
   const brandName =
     product.brand && typeof product.brand === 'object' && 'name' in product.brand
       ? product.brand.name
       : null
+
+  // Витягуємо країну та рік з specifications
+  const specs = product.specifications || []
+  const countrySpec = specs.find(
+    (s) => s.key.toLowerCase().includes('країна') || s.key.toLowerCase().includes('country'),
+  )
+  const yearSpec = specs.find(
+    (s) => s.key.toLowerCase().includes('рік') || s.key.toLowerCase().includes('year'),
+  )
+
+  const country = countrySpec?.value || null
+  const year = yearSpec?.value || null
 
   return (
     <Link href={`/catalog/${product.slug}`} className={styles.card}>
@@ -32,6 +44,13 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className={styles.content}>
         {brandName && <span className={styles.brand}>{brandName}</span>}
         <h3 className={styles.title}>{product.name}</h3>
+
+        {(country || year) && (
+          <div className={styles.meta}>
+            {country && <span className={styles.country}>{country}</span>}
+            {year && <span className={styles.year}>{year}</span>}
+          </div>
+        )}
 
         <div className={styles.priceWrapper}>
           <span className={styles.price}>{product.price} ₴</span>
