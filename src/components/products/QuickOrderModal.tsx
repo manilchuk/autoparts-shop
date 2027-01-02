@@ -60,7 +60,6 @@ export function QuickOrderModal({ isOpen, onClose, product, quantity }: QuickOrd
         body: JSON.stringify({
           phone,
           productId: product.id,
-          productName: product.name,
           quantity,
         }),
       })
