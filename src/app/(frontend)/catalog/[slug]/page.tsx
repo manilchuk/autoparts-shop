@@ -1,4 +1,5 @@
 import { getPayloadClient } from '@/lib/payload'
+import { getCategoryFacets } from '@/lib/categoryFacets'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ProductCard } from '@/components/products/ProductCard'
@@ -110,8 +111,6 @@ const extractTextFromRichText = (richText: any): string => {
     .join('\n\n')
 }
 
-export const dynamic = 'force-dynamic'
-
 export default async function CatalogSlugPage({
   params,
   searchParams,
@@ -192,7 +191,7 @@ export default async function CatalogSlugPage({
 
     // Перевіряємо тип категорії
     const isTireCategory =
-      category.slug === 'lehkovi-shyny' ||
+      category.slug === 'legkovi-shyny' ||
       category.title === 'Легкові шини' ||
       category.slug === 'vantaghni-shyny' ||
       category.title === 'Вантажні шини' ||
@@ -269,55 +268,16 @@ export default async function CatalogSlugPage({
       limit: 50,
       page: currentPage,
       sort,
+      depth: 1,
     })
 
     const totalPages = productsData.totalPages || 1
 
-    // Отримуємо всі товари категорії (для формування фільтрів)
-    const allProducts = await payload.find({
-      collection: 'products',
-      where: { category: { equals: category.id }, isPublished: { equals: true } },
-      limit: 25000,
-      depth: 1,
-    })
-
-    // Унікальні бренди з товарів категорії
-    const brandMap = new Map<number, { id: number; name: string }>()
-    allProducts.docs.forEach((p: any) => {
-      if (p.brand && typeof p.brand === 'object' && p.brand.id && p.brand.name) {
-        brandMap.set(p.brand.id, { id: p.brand.id, name: p.brand.name })
-      }
-    })
-    const brands = Array.from(brandMap.values()).sort((a, b) => a.name.localeCompare(b.name))
-
-    // Для TireFilter — унікальні значення характеристик
-    let widths: number[] = []
-    let heights: number[] = []
-    let diameters: number[] = []
-    let seasons: string[] = []
-    let axes: string[] = []
-
-    if (isTireCategory || isIndustrialTireCategory) {
-      widths = [
-        ...new Set(allProducts.docs.map((p: any) => p.width).filter(Boolean) as number[]),
-      ].sort((a, b) => a - b)
-      heights = [
-        ...new Set(allProducts.docs.map((p: any) => p.height).filter(Boolean) as number[]),
-      ].sort((a, b) => a - b)
-      diameters = [
-        ...new Set(allProducts.docs.map((p: any) => p.diameter).filter(Boolean) as number[]),
-      ].sort((a, b) => a - b)
-      if (isTireCategory) {
-        seasons = [
-          ...new Set(allProducts.docs.map((p: any) => p.season).filter(Boolean) as string[]),
-        ]
-      }
-      if (isTruckTireCategory) {
-        axes = [
-          ...new Set(allProducts.docs.map((p: any) => p.axis).filter(Boolean) as string[]),
-        ].sort()
-      }
-    }
+    // Значення для фільтрів (унікальні, з кешу)
+    const facets = await getCategoryFacets(category.id)
+    const { brands, widths, heights, diameters } = facets
+    const seasons = isTireCategory ? facets.seasons : []
+    const axes = isTruckTireCategory ? facets.axes : []
 
     const paginationParams = {
       brand: sp.brand,
@@ -527,12 +487,6 @@ export default async function CatalogSlugPage({
         <div className={styles.info}>
           {brandName && <span className={styles.brand}>{brandName}</span>}
           <h1 className={styles.title}>{product.name}</h1>
-
-          {product.sku && (
-            <p className={styles.sku}>
-              Артикул: <strong>{product.sku}</strong>
-            </p>
-          )}
 
           <div className={styles.priceWrapper}>
             <span className={styles.price}>{product.price} ₴</span>
