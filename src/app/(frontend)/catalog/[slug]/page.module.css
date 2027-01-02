@@ -68,6 +68,17 @@
   display: block;
 }
 
+.sku {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.sku strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 .priceWrapper {
   display: flex;
   align-items: center;

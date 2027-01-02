@@ -528,6 +528,12 @@ export default async function CatalogSlugPage({
           {brandName && <span className={styles.brand}>{brandName}</span>}
           <h1 className={styles.title}>{product.name}</h1>
 
+          {product.sku && (
+            <p className={styles.sku}>
+              Артикул: <strong>{product.sku}</strong>
+            </p>
+          )}
+
           <div className={styles.priceWrapper}>
             <span className={styles.price}>{product.price} ₴</span>
             {product.oldPrice && <span className={styles.oldPrice}>{product.oldPrice} ₴</span>}
